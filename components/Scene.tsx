@@ -1,0 +1,79 @@
+'use client';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { nb, fcfa } from '@/lib/format';
+import type { VueEcran } from '@/lib/types';
+
+/* Scène 1920 x 1080 mise à l'échelle de son cadre. Ne reçoit que des totaux, jamais de données personnelles. */
+export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boolean }) {
+  const cadre = useRef<HTMLDivElement>(null), scene = useRef<HTMLDivElement>(null);
+  const memo = useRef<{ cle: string; total: number | null; n: Record<string, number> }>({ cle: '', total: null, n: {} });
+  const e = v.evenement, t = v.totaux, m = e.paliers[e.palier] || 0, mode = e.ecran;
+  const cle = mode + ':' + (mode === 'palier' ? e.palier : '');
+  const entree = apercu || memo.current.cle !== cle ? ' e-entree' : '';
+  const n = t.parPalier[String(m)] || 0, avant = memo.current.n[m] == null ? n : memo.current.n[m];
+
+  useLayoutEffect(() => {
+    const ajuster = () => {
+      const c = cadre.current, s = scene.current; if (!c || !s) return;
+      const W = c.clientWidth, H = c.clientHeight, k = Math.min(W / 1920, H / 1080);
+      s.style.transform = `translate(${(W - 1920 * k) / 2}px,${(H - 1080 * k) / 2}px) scale(${k})`;
+    };
+    ajuster();
+    const ro = new ResizeObserver(ajuster); if (cadre.current) ro.observe(cadre.current);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (apercu) return;
+    const el = scene.current?.querySelector<HTMLElement>('[data-total]');
+    const cible = t.promis;
+    if (el) {
+      const de = el.hasAttribute('data-depuis') && !memo.current.cle.startsWith('final') ? 0 : memo.current.total ?? cible;
+      if (de !== cible) {
+        const t0 = performance.now(), d = 1100;
+        const pas = (x: number) => { const r = Math.min(1, (x - t0) / d), val = de + (cible - de) * (1 - Math.pow(1 - r, 3)); el.textContent = nb(val); if (r < 1) requestAnimationFrame(pas); };
+        requestAnimationFrame(pas);
+        if (mode === 'palier') { const p = el.parentElement!; p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); }
+      }
+    }
+    memo.current.total = cible; memo.current.cle = cle; memo.current.n[m] = n;
+  });
+
+  const motif = <div className="motif" />;
+  const coin = <img className="coin" src="/logo_or.webp" alt="" />;
+  const jauge = e.jauge && e.objectif > 0 ? (<><div className="e-jauge"><i style={{ width: Math.min(100, (t.promis / e.objectif) * 100).toFixed(1) + '%' }} /></div><div className="e-jauge-l">Objectif de la soirée : {fcfa(e.objectif)}</div></>) : null;
+  const total = (
+    <div className="e-total"><div>
+      <div className="t-lbl">Total des promesses</div>
+      <div className="t-val num"><span data-total>{nb(t.promis)}</span><small>FCFA</small></div>
+      {t.natureTexte ? <div className="nature">{t.natureTexte}</div> : null}
+      {jauge}
+    </div></div>
+  );
+  let corps;
+  if (mode === 'ouverture') corps = <>{motif}<div className={'e-plan e-ouv' + entree}><div className="etiq">Levée de fonds</div><h1>Chaque don<br />devient un soin</h1><p>Merci pour votre générosité</p></div>{coin}</>;
+  else if (mode === 'palier') {
+    const pts = Array.from({ length: Math.min(n, 24) }, (_, i) => <span key={i} className={'pt' + (!apercu && i >= avant ? ' neuf' : '')} />);
+    corps = <>{motif}<img className="coin" src="/logo_or.webp" alt="" style={{ width: 200, bottom: 66 }} />
+      <div className={'e-plan e-pal' + entree}><div className="etiq">Levée de fonds</div>
+        <div className={'montant num' + (m >= 10000000 ? ' long' : '')}>{nb(m)}</div><div className="fcfa">FCFA</div>
+        <div className={'e-mains' + (n ? '' : ' vide')}>{n ? <><div className="pts">{pts}</div><b>{n}{n > 1 ? ' promesses' : ' promesse'}</b></> : <b>Qui commence ?</b>}</div>
+      </div>{total}</>;
+  }
+  else if (mode === 'appel') corps = <>{motif}<div className={'e-plan e-appel' + entree}><div className="etiq">Levée de fonds</div><h1>Videz vos poches</h1><p>Chaque franc compte</p></div>{coin}</>;
+  else if (mode === 'final') corps = <>{motif}<div className={'e-plan e-fin' + entree}><div className="etiq">Ensemble, ce soir</div>
+    <div className="grand num"><span data-total data-depuis="0">{nb(t.promis)}</span></div><div className="fcfa">FCFA</div>
+    <div className="det"><div><b className="num">{t.n}</b>promesses</div>{t.natureN ? <div><b className="num">{t.natureN}</b>dons en nature</div> : null}</div>
+    {t.natureTexte ? <div style={{ fontSize: 32, color: '#E9DCC6', marginTop: 26 }}>{t.natureTexte}</div> : null}
+    <div className="merci">Merci pour votre générosité</div></div></>;
+  else corps = <div className={'e-plan e-pause' + entree}><img src="/logo_or.webp" alt="9e Gala Soutoura" /></div>;
+
+  return (
+    <div className="scene-cadre" ref={cadre}>
+      <div className="scene" ref={scene}>
+        {corps}
+        {e.merci && mode !== 'pause' ? <div className="e-merci">Merci à {e.merci}</div> : null}
+      </div>
+    </div>
+  );
+}
