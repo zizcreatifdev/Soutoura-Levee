@@ -7,7 +7,7 @@ import type { Statut } from '@/lib/types';
 
 /* ---------- icônes ---------- */
 const I: Record<string, string> = {
-  plus: '<path d="M12 5v14M5 12h14"/>', gauche: '<path d="m15 18-6-6 6-6"/>', droite: '<path d="m9 18 6-6-6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', liste: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>', gauche: '<path d="m15 18-6-6 6-6"/>', droite: '<path d="m9 18 6-6-6-6"/>',
   ecran: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', regie: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M9 8h2M9 12h6"/>',
   tel: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>', suivi: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   stylo: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', annuler: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
