@@ -270,14 +270,14 @@ export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) =>
     const p = trouver(e, a.id);
     if (!p.cheque || p.cheque.etat !== 'a_encaisser') throw new ErreurOp('Aucun chèque à encaisser.', 409);
     const m = Math.min(p.cheque.montant, reste(p));
-    const patches: Patch[] = [{ k: 'updatePromesse', id: p.id, set: { cheque: { ...p.cheque, etat: 'encaisse' } } }];
+    const patches: Patch[] = [{ k: 'updatePromesse', id: p.id, siChequeAEncaisser: true, set: { cheque: { ...p.cheque, etat: 'encaisse' } } }];
     if (m > 0) patches.push({ k: 'insertPaiement', row: { promesse_id: p.id, montant: m, mode: 'Chèque', ref: p.cheque.numero ? 'N° ' + p.cheque.numero : 'Chèque', date: maintenant(), saisi_par: 'suivi' } });
     return { patches, journal: 'Chèque encaissé pour ' + p.numero };
   } },
   chequeRejete: { role: 'suivi', run: (e, a) => {
     const p = trouver(e, a.id);
     if (!p.cheque || p.cheque.etat !== 'a_encaisser') throw new ErreurOp('Aucun chèque à encaisser.', 409);
-    return { patches: [{ k: 'updatePromesse', id: p.id, set: { cheque: { ...p.cheque, etat: 'rejete' }, notes: note(p, 'Chèque N° ' + p.cheque.numero + ' rejeté') } }], journal: 'Chèque rejeté pour ' + p.numero };
+    return { patches: [{ k: 'updatePromesse', id: p.id, siChequeAEncaisser: true, set: { cheque: { ...p.cheque, etat: 'rejete' }, notes: note(p, 'Chèque' + (p.cheque.numero ? ' N° ' + p.cheque.numero : '') + ' rejeté') } }], journal: 'Chèque rejeté pour ' + p.numero };
   } },
   recu: { role: 'suivi', run: (e, a) => {
     const p = trouver(e, a.id);

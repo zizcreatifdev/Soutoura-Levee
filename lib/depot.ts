@@ -63,9 +63,10 @@ class DepotSupabase implements Depot {
         let q = this.db.from('promesses').update(set).eq('id', p.id);
         if (p.siNonSignee) q = q.is('signe_a', null);
         if (p.siNonAnnulee) q = q.eq('annulee', false);
+        if (p.siChequeAEncaisser) q = q.eq('cheque->>etat', 'a_encaisser');
         const { data, error } = await q.select('id');
         if (error) throw new Error('Mise à jour : ' + error.message);
-        if ((p.siNonSignee || p.siNonAnnulee) && (!data || !data.length)) return { conflit: true };
+        if ((p.siNonSignee || p.siNonAnnulee || p.siChequeAEncaisser) && (!data || !data.length)) return { conflit: true };
       } else if (p.k === 'updateEvenement') {
         if (!this.evId) await this.evenement();
         const set: any = { ...p.set }; delete set.id; delete set.rev; delete set.seq;
@@ -100,10 +101,16 @@ class DepotMemoire implements Depot {
   private chemin = process.env.LEVEE_FICHIER || '/tmp/soutoura-levee-dev.json';
   private verrou: Promise<unknown> = Promise.resolve();
   private async lire(): Promise<Fichier> {
-    try { return JSON.parse(await fs.readFile(this.chemin, 'utf8')); }
-    catch { const f = initial(); await fs.writeFile(this.chemin, JSON.stringify(f)); return f; }
+    for (let essai = 0; ; essai++) {
+      try { return JSON.parse(await fs.readFile(this.chemin, 'utf8')); }
+      catch (err: any) {
+        if (err?.code === 'ENOENT') { const f = initial(); await this.ecrire(f); return f; }
+        if (essai >= 5) throw err; await new Promise(r => setTimeout(r, 20)); /* lecture pendant une écriture : on réessaie, on n'efface jamais */
+      }
+    }
   }
-  private async ecrire(f: Fichier) { await fs.writeFile(this.chemin, JSON.stringify(f)); }
+  /* Écriture atomique : un fichier temporaire puis renommage, pour qu'une lecture ne tombe jamais sur un fichier à moitié écrit */
+  private async ecrire(f: Fichier) { const tmp = this.chemin + '.' + process.pid + '.tmp'; await fs.writeFile(tmp, JSON.stringify(f)); await fs.rename(tmp, this.chemin); }
   async charger(): Promise<Etat> {
     const f = await this.lire();
     return { evenement: f.evenement, promesses: f.promesses.map(p => ({ ...p, signature: undefined })) };
@@ -119,7 +126,7 @@ class DepotMemoire implements Depot {
           f.promesses.push({ ...p.row, numero: f.evenement.prefixe + String(f.evenement.seq).padStart(3, '0'), paiements: [] } as Promesse);
         } else if (p.k === 'updatePromesse') {
           const x = f.promesses.find(y => y.id === p.id);
-          if (!x || (p.siNonSignee && x.signe_a) || (p.siNonAnnulee && x.annulee)) return { conflit: true };
+          if (!x || (p.siNonSignee && x.signe_a) || (p.siNonAnnulee && x.annulee) || (p.siChequeAEncaisser && x.cheque?.etat !== 'a_encaisser')) return { conflit: true };
           Object.assign(x, p.set);
         } else if (p.k === 'updateEvenement') Object.assign(f.evenement, p.set);
         else if (p.k === 'insertPaiement') {

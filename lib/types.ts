@@ -64,7 +64,7 @@ export interface Etat { evenement: Evenement; promesses: Promesse[] }
 /* Mises à jour atomiques, appliquées par le dépôt (Supabase ou mémoire) */
 export type Patch =
   | { k: 'insertPromesse'; row: Omit<Promesse, 'numero' | 'paiements'> }
-  | { k: 'updatePromesse'; id: string; set: Partial<Promesse>; siNonSignee?: boolean; siNonAnnulee?: boolean }
+  | { k: 'updatePromesse'; id: string; set: Partial<Promesse>; siNonSignee?: boolean; siNonAnnulee?: boolean; siChequeAEncaisser?: boolean }
   | { k: 'updateEvenement'; set: Partial<Evenement> }
   | { k: 'insertPaiement'; row: Omit<Paiement, 'id'> };
 

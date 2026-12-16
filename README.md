@@ -82,3 +82,7 @@ Sans Supabase, les données sont gardées dans `/tmp/soutoura-levee-dev.json`. L
 
 - Les paiements Wave et Orange Money ne sont pas confirmés automatiquement : la personne du suivi vérifie dans l'espace marchand et saisit la référence.
 - L'image de la fiche est dessinée dans le navigateur du donateur.
+
+## Avant le gala : remise à zéro
+
+Après la répétition, effacez les promesses de test : ouvrez Supabase, **SQL Editor**, collez le contenu de `supabase/remise_a_zero.sql` et lancez-le une seule fois. La numérotation repart à SG26-001. Les réglages sont conservés. Ne jamais le lancer pendant ou après le gala.
