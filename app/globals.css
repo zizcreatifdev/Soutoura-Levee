@@ -609,3 +609,12 @@ a.btn{cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   *:not(.scene *),*:not(.scene *)::before,*:not(.scene *)::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+
+/* suivi : trois façons de faire signer */
+.signer-3{display:grid;gap:12px}
+.signer-qr{display:flex;gap:16px;align-items:center;padding:14px;border:1px solid var(--trait);border-radius:14px;background:#FBF8F3}
+.signer-qr .qr{width:132px;flex:none;background:#fff;border-radius:10px;padding:6px;border:1px solid var(--trait)}
+.signer-qr b,.signer-envoi>b{display:block;font-size:14.5px;margin-bottom:3px}
+.signer-qr span{font-size:13.5px;color:var(--texte-2);line-height:1.45}
+.signer-envoi{padding:14px;border:1px solid var(--trait);border-radius:14px}
+@media (max-width:420px){ .signer-qr{flex-direction:column;text-align:center} .signer-qr .qr{width:180px} }

@@ -6,7 +6,7 @@ export const MODES: Record<ModeReglement, string> = {
   cheque: 'Chèque remis ce soir', wave: 'Wave, maintenant', om: 'Orange Money, maintenant', virement: 'Virement bancaire', date: 'À une date', livraison: 'Livraison'
 };
 export const LIB: Record<Statut, [string, 'ok' | 'att' | 'info' | 'neu']> = {
-  comptee: ['À faire signer', 'att'], signee: ['Signée', 'info'], cheque: ['Chèque remis', 'info'], partielle: ['Partiellement réglée', 'att'], reglee: ['Réglée', 'ok'], recu: ['Reçu', 'ok'], annulee: ['Annulée', 'neu']
+  comptee: ['À faire signer', 'att'], signee: ['Signée', 'info'], cheque: ['Chèque reçu', 'info'], partielle: ['Partiellement réglée', 'att'], reglee: ['Réglée', 'ok'], recu: ['Reçu', 'ok'], annulee: ['Annulée', 'neu']
 };
 export const SEUIL_ECHEANCES = 500000;
 export const MODES_PAIEMENT = ['Wave', 'Orange Money', 'Virement', 'Chèque'];
@@ -43,7 +43,7 @@ export function echeances(montant: number, r: Reglement | null | undefined): { d
 }
 export function totaux(e: Etat): Totaux {
   const A = e.promesses.filter(p => !p.annulee), arg = A.filter(p => p.type === 'argent'), nat = A.filter(p => p.type === 'nature');
-  const t: Totaux = { promis: 0, n: arg.length, signees: 0, aSigner: 0, cheques: 0, chequesMt: 0, encaisse: 0, enAttenteCheques: 0, natureTexte: natureTexte(nat), natureN: nat.length, parPalier: {} };
+  const t: Totaux = { promis: 0, n: arg.length, signees: 0, aSigner: 0, cheques: 0, chequesMt: 0, encaisse: 0, enAttenteCheques: 0, aRecouvrer: 0, natureTexte: natureTexte(nat), natureN: nat.length, parPalier: {} };
   arg.forEach(p => {
     t.promis += p.montant; t.encaisse += regle(p);
     const st = statut(p);
@@ -52,6 +52,7 @@ export function totaux(e: Etat): Totaux {
     if (p.palier) t.parPalier[String(p.palier)] = (t.parPalier[String(p.palier)] || 0) + 1;
   });
   nat.forEach(p => { if (!p.signe_a) t.aSigner++; });
+  t.aRecouvrer = Math.max(0, t.promis - t.encaisse - t.enAttenteCheques);
   return t;
 }
 export function dateMax(e: Pick<Evenement, 'date'>): string { return ajoutJours(e.date, 100); }
@@ -127,15 +128,25 @@ function nouvelle(e: Etat, o: Partial<Promesse> & { id: string; type: 'argent' |
   };
 }
 function note(p: Promesse, m: string) { return [...(p.notes || []), { t: maintenant(), m }]; }
-export function signerPatch(e: Etat, p: Promesse, s: SaisieEngagement, par: 'donateur' | 'hotesse', hotesse: string | null): ResultatOp {
+export function signerPatch(e: Etat, p: Promesse, s: SaisieEngagement, par: 'donateur' | 'hotesse' | 'suivi', hotesse: string | null): ResultatOp {
   if (p.annulee) throw new ErreurOp('Cette promesse a été retirée.', 409);
   if (p.signe_a) throw new ErreurOp('Cet engagement est déjà signé.', 409);
   const v = validerEngagement(s, p, e.evenement);
   if (!v.donateur) throw new ErreurOp('Certains champs sont à corriger.', 422, v.erreurs);
   return {
     patches: [{ k: 'updatePromesse', id: p.id, siNonSignee: true, siNonAnnulee: true, set: { donateur: v.donateur, reglement: v.reglement, signature: s.signature, signe_a: maintenant(), rempli_par: par, hotesse: hotesse || p.hotesse, annoncer_nom: !!s.annoncer } }],
-    journal: (par === 'hotesse' ? (hotesse || 'Hôtesse') + ' a fait signer ' : 'Signature du donateur pour ') + p.numero
+    journal: (par === 'hotesse' ? (hotesse || 'Hôtesse') + ' a fait signer ' : par === 'suivi' ? 'Le suivi a fait signer ' : 'Signature du donateur pour ') + p.numero
   };
+}
+
+function chequeRecu(e: Etat, a: Args, h: string): ResultatOp {
+    const p = trouver(e, a.id);
+    if (!p.signe_a || p.annulee || !p.reglement || p.reglement.mode !== 'cheque') throw new ErreurOp('Cette promesse n\'attend pas de chèque.', 409);
+    if (p.cheque && p.cheque.etat !== 'rejete') throw new ErreurOp('Le chèque est déjà enregistré.', 409);
+    const n = texte(a.numero, 30), b = texte(a.banque, 60), m = entier(a.montant);
+    const err: Record<string, string> = {}; if (!n) err.numero = 'Indiquez le numéro du chèque.'; if (!b) err.banque = 'Indiquez la banque.'; if (!(m > 0 && m <= p.montant * 2)) err.montant = 'Indiquez le montant du chèque.';
+    if (Object.keys(err).length) throw new ErreurOp('Certains champs sont à corriger.', 422, err);
+    return { patches: [{ k: 'updatePromesse', id: p.id, set: { cheque: { numero: n, banque: b, montant: m, recu_par: h, recu_a: maintenant(), etat: 'a_encaisser' } } }], journal: 'Chèque récupéré pour ' + p.numero + ' par ' + h };
 }
 
 export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) => ResultatOp }> = {
@@ -231,16 +242,10 @@ export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) =>
     return { patches: [{ k: 'updatePromesse', id: p.id, set }], journal: 'Promesse ' + p.numero + ' corrigée par ' + h };
   } },
   hotesseSigner: { role: 'hotesse', run: (e, a) => signerPatch(e, trouver(e, a.id), a.saisie, 'hotesse', texte(a.hotesse, 40) || 'Hôtesse') },
-  cheque: { role: 'hotesse', run: (e, a) => {
-    const p = trouver(e, a.id), h = texte(a.hotesse, 40) || 'Hôtesse';
-    if (!p.signe_a || p.annulee || !p.reglement || p.reglement.mode !== 'cheque') throw new ErreurOp('Cette promesse n\'attend pas de chèque.', 409);
-    if (p.cheque && p.cheque.etat !== 'rejete') throw new ErreurOp('Le chèque est déjà enregistré.', 409);
-    const n = texte(a.numero, 30), b = texte(a.banque, 60), m = entier(a.montant);
-    const err: Record<string, string> = {}; if (!n) err.numero = 'Indiquez le numéro du chèque.'; if (!b) err.banque = 'Indiquez la banque.'; if (!(m > 0 && m <= p.montant * 2)) err.montant = 'Indiquez le montant du chèque.';
-    if (Object.keys(err).length) throw new ErreurOp('Certains champs sont à corriger.', 422, err);
-    return { patches: [{ k: 'updatePromesse', id: p.id, set: { cheque: { numero: n, banque: b, montant: m, recu_par: h, recu_a: maintenant(), etat: 'a_encaisser' } } }], journal: 'Chèque récupéré pour ' + p.numero + ' par ' + h };
-  } },
+  cheque: { role: 'hotesse', run: (e, a) => chequeRecu(e, a, texte(a.hotesse, 40) || 'Hôtesse') },
   /* ---------- suivi ---------- */
+  suiviSigner: { role: 'suivi', run: (e, a) => signerPatch(e, trouver(e, a.id), a.saisie, 'suivi', null) },
+  chequeSuivi: { role: 'suivi', run: (e, a) => chequeRecu(e, a, 'Suivi') },
   paiement: { role: 'suivi', run: (e, a) => {
     const p = trouver(e, a.id);
     if (p.annulee || p.type !== 'argent' || !p.signe_a) throw new ErreurOp('Paiement impossible sur cette promesse.', 409);

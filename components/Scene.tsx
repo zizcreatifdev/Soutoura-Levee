@@ -44,7 +44,7 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
   const jauge = e.jauge && e.objectif > 0 ? (<><div className="e-jauge"><i style={{ width: Math.min(100, (t.promis / e.objectif) * 100).toFixed(1) + '%' }} /></div><div className="e-jauge-l">Objectif de la soirée : {fcfa(e.objectif)}</div></>) : null;
   const total = (
     <div className="e-total"><div>
-      <div className="t-lbl">Total des promesses</div>
+      <div className="t-lbl">Total des dons et promesses</div>
       <div className="t-val num"><span data-total>{nb(t.promis)}</span><small>FCFA</small></div>
       {t.natureTexte ? <div className="nature">{t.natureTexte}</div> : null}
       {jauge}

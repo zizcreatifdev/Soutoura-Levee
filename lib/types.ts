@@ -49,7 +49,7 @@ export interface Promesse {
   reglement: Reglement | null;
   signature?: string | null;
   signe_a: string | null;
-  rempli_par: 'donateur' | 'hotesse' | null;
+  rempli_par: 'donateur' | 'hotesse' | 'suivi' | null;
   hotesse: string | null;
   annoncer_nom: boolean;
   cheque: Cheque | null;
@@ -75,7 +75,7 @@ export interface LigneVue {
   nom?: string; annoncer_nom?: boolean; donateur?: Donateur | null; reglement?: Reglement | null; cheque?: Cheque | null; rempli_par?: string | null; hotesse?: string | null;
   recu?: boolean; notes?: Note[]; relances?: Relance[]; paiements?: Paiement[];
 }
-export interface Totaux { promis: number; n: number; signees: number; aSigner: number; cheques: number; chequesMt: number; encaisse: number; enAttenteCheques: number; natureTexte: string; natureN: number; parPalier: Record<string, number> }
+export interface Totaux { promis: number; n: number; signees: number; aSigner: number; cheques: number; chequesMt: number; encaisse: number; enAttenteCheques: number; aRecouvrer: number; natureTexte: string; natureN: number; parPalier: Record<string, number> }
 export interface VueEcran { rev: number; evenement: Pick<Evenement, 'nom' | 'paliers' | 'palier' | 'ecran' | 'objectif' | 'jauge'> & { merci: string | null; merci_reste: number }; totaux: Totaux }
 export interface VueStaff { rev: number; evenement: Omit<Evenement, 'seq'>; totaux: Totaux; lignes: LigneVue[] }
 export interface VueDon {

@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Fiche, type DonneesFiche } from '@/components/Engagement';
-import { Compteur, Ic, Pastille, Tiroir, action, api, copier, toast, urlPublique, useClasseCorps, useEtat } from '@/components/outils';
-import { libMontant, MODES, MODES_PAIEMENT, nomDonateur } from '@/lib/domaine';
-import { dateHeure, dateLongue, fcfa, heure, telAffiche, waLien } from '@/lib/format';
+import { Fiche, FormEngagement, type DonneesFiche } from '@/components/Engagement';
+import { Compteur, Ic, Pastille, QR, Tiroir, action, api, copier, toast, urlPublique, useClasseCorps, useEtat } from '@/components/outils';
+import { dateMax, libMontant, MODES, MODES_PAIEMENT, nomDonateur } from '@/lib/domaine';
+import { dateHeure, dateLongue, fcfa, heure, telAffiche, telValide, waLien } from '@/lib/format';
 import type { LigneVue, VueStaff } from '@/lib/types';
 
 type F = 'tous' | 'comptee' | 'signee' | 'cheque' | 'partielle' | 'reglee' | 'nature' | 'annulee';
-const FS: [F, string][] = [['tous', 'Toutes'], ['comptee', 'À faire signer'], ['signee', 'Signées, non réglées'], ['cheque', 'Chèques à encaisser'], ['partielle', 'Partiellement réglées'], ['reglee', 'Réglées'], ['nature', 'En nature'], ['annulee', 'Annulées']];
+const FS: [F, string][] = [['tous', 'Toutes'], ['comptee', 'À faire signer'], ['signee', 'Signées, non réglées'], ['cheque', 'Chèques à déposer'], ['partielle', 'Partiellement réglées'], ['reglee', 'Réglées'], ['nature', 'En nature'], ['annulee', 'Annulées']];
 function filtre(l: LigneVue, f: F) {
   if (f === 'tous') return !l.annulee; if (f === 'nature') return !l.annulee && l.type === 'nature';
   if (f === 'signee') return l.statut === 'signee' && l.type === 'argent'; if (f === 'reglee') return l.statut === 'reglee' || l.statut === 'recu';
@@ -36,14 +36,14 @@ export default function Suivi() {
     </div></header>
     <main className="s-main">
       <div className="s-kpi">
-        <div><b className="num"><Compteur v={t.promis} f={fcfa} /></b><span>promis en argent</span></div>
-        <div><b className="num"><Compteur v={t.encaisse} f={fcfa} /></b><span>encaissé</span></div>
-        <div><b className="num"><Compteur v={t.promis - t.encaisse} f={fcfa} /></b><span>reste à encaisser</span></div>
-        <div><b className="num"><Compteur v={t.chequesMt} f={fcfa} /></b><span>{t.cheques} {t.cheques > 1 ? 'chèques remis' : 'chèque remis'}, à encaisser</span></div>
+        <div><b className="num"><Compteur v={t.promis} f={fcfa} /></b><span>annoncé en argent (dons et promesses)</span></div>
+        <div><b className="num"><Compteur v={t.encaisse} f={fcfa} /></b><span>encaissé sur le compte</span></div>
+        <div><b className="num"><Compteur v={t.enAttenteCheques} f={fcfa} /></b><span>{t.cheques} {t.cheques > 1 ? 'chèques reçus' : 'chèque reçu'}, à déposer</span></div>
+        <div><b className="num"><Compteur v={t.aRecouvrer} f={fcfa} /></b><span>promesses à recouvrer</span></div>
         <div className={t.aSigner ? 'alerte' : ''}><b className="num"><Compteur v={t.aSigner} /></b><span>promesses à faire signer</span></div>
       </div>
       <div className="s-prog"><div className="barre"><i style={{ width: enc.toFixed(2) + '%', background: 'var(--vert)' }} /><i style={{ width: chq.toFixed(2) + '%', background: 'var(--or)' }} /></div>
-        <div className="leg"><span style={{ ['--c' as any]: 'var(--vert)' }}>Encaissé {Math.round(enc)} %</span><span style={{ ['--c' as any]: 'var(--or)' }}>Chèques en attente {Math.round(chq)} %</span><span style={{ ['--c' as any]: 'var(--sable)' }}>Reste {Math.max(0, Math.round(100 - enc - chq))} %</span></div></div>
+        <div className="leg"><span style={{ ['--c' as any]: 'var(--vert)' }}>Encaissé {Math.round(enc)} %</span><span style={{ ['--c' as any]: 'var(--or)' }}>Chèques reçus {Math.round(chq)} %</span><span style={{ ['--c' as any]: 'var(--sable)' }}>À recouvrer {Math.max(0, Math.round(100 - enc - chq))} %</span></div></div>
       <div className="s-outils">
         <div className="s-filtres" role="group">{FS.map(([k, n]) => <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>{n}<small>{v.lignes.filter(l => filtre(l, k)).length}</small></button>)}</div>
         <label className="s-cherche"><Ic n="cherche" /><span className="sr">Rechercher</span><input type="search" placeholder="Nom, téléphone, N° ou table" value={q} onChange={e => setQ(e.target.value)} /></label>
@@ -68,7 +68,7 @@ export default function Suivi() {
 
 function messages(p: LigneVue, v: VueStaff): [string, string][] {
   const n = (p.donateur?.nom || '').split(' ')[0], e = v.evenement, mt = libMontant(p), lien = urlPublique() + '/f/' + p.jeton;
-  const payer = p.type === 'argent' ? ' Pour régler : Wave ' + e.wave + ' ou Orange Money ' + e.om + ', en indiquant ' + p.numero + '.' : '';
+  const payer = p.type === 'argent' && p.reglement?.mode !== 'cheque' && !p.cheque ? ' Pour régler : Wave ' + e.wave + ' ou Orange Money ' + e.om + ', en indiquant ' + p.numero + '.' : '';
   return [
     ['Remerciement', 'Bonjour ' + n + ', au nom de la Fondation Soutoura, merci pour votre engagement de ' + mt + ' lors du ' + e.nom + '. Votre fiche : ' + lien + '.' + payer],
     ['Rappel', 'Bonjour ' + n + ', petit rappel de la Fondation Soutoura concernant votre engagement N° ' + p.numero + ' (' + mt + ')' + (p.reglement?.date ? ', prévu le ' + dateLongue(p.reglement.date) : '') + '. Reste à régler : ' + fcfa(p.reste) + '.' + payer + ' Merci pour votre soutien.'],
@@ -77,9 +77,10 @@ function messages(p: LigneVue, v: VueStaff): [string, string][] {
 }
 
 function Detail({ p, v, fermer, recharger }: { p: LigneVue | null; v: VueStaff; fermer: () => void; recharger: () => void }) {
-  const [ecran, setEcran] = useState<'fiche' | 'paiement' | 'annuler' | 'rejet'>('fiche');
+  const [ecran, setEcran] = useState<'fiche' | 'paiement' | 'annuler' | 'rejet' | 'remplir'>('fiche');
+  const [telWa, setTelWa] = useState('');
   const [f, setF] = useState<Record<string, string>>({}), [err, setErr] = useState<Record<string, string>>({}), [envoi, setEnvoi] = useState(false);
-  useEffect(() => { setEcran('fiche'); setErr({}); }, [p?.id]);
+  useEffect(() => { setEcran('fiche'); setErr({}); setTelWa(''); setF({}); }, [p?.id]);
   if (!p) return <Tiroir ouvert={false} titre="" onFermer={fermer}>{null}</Tiroir>;
   async function faire(nom: string, args: Record<string, unknown>, ok: string) {
     setEnvoi(true); const r = await action(nom, { id: p!.id, ...args }); setEnvoi(false);
@@ -88,6 +89,7 @@ function Detail({ p, v, fermer, recharger }: { p: LigneVue | null; v: VueStaff; 
   const champ = (k: string, label: string, type = 'text', ph?: string) => (
     <div className={'champ' + (err[k] ? ' err' : '')}><label htmlFor={'s-' + k}>{label}</label><input id={'s-' + k} type={type} placeholder={ph} value={f[k] ?? ''} onChange={e => { setF({ ...f, [k]: e.target.value }); setErr({ ...err, [k]: '' }); }} /><span className="msg-err">{err[k]}</span></div>);
   const titre = p.numero + (p.donateur ? ' · ' + nomDonateur(p.donateur) : '');
+  const lienSig = urlPublique() + '/p/' + p.jeton, msgSig = 'Bonjour, merci pour votre engagement au ' + v.evenement.nom + '. Voici le lien pour le confirmer et le signer en une minute : ' + lienSig;
 
   if (ecran === 'paiement') return (
     <Tiroir ouvert titre={'Paiement pour ' + p.numero} onFermer={fermer} pied={<><button className="btn" type="button" onClick={() => setEcran('fiche')}>Retour</button><button className="btn pri" type="submit" form="f-pay" disabled={envoi}>Enregistrer</button></>}>
@@ -96,6 +98,16 @@ function Detail({ p, v, fermer, recharger }: { p: LigneVue | null; v: VueStaff; 
         <div className="champ"><label htmlFor="s-mode">Moyen</label><select id="s-mode" value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}>{MODES_PAIEMENT.map(m => <option key={m}>{m}</option>)}</select></div>
         {champ('ref', 'Référence de la transaction', 'text', 'Visible dans l\'espace marchand ou sur le relevé')}
       </form>
+    </Tiroir>);
+  if (ecran === 'remplir') return (
+    <Tiroir ouvert titre={'Faire signer ' + p.numero} onFermer={fermer} pied={<button className="btn" type="button" onClick={() => setEcran('fiche')}>Retour</button>}>
+      <div className="f-montant" style={{ marginBottom: 14, textAlign: 'left' }}><span>Table {p.table_num || '?'}</span><b className="num">{libMontant(p)}</b></div>
+      <FormEngagement type={p.type} montant={p.montant} evDate={v.evenement.date} maxDate={dateMax(v.evenement)} parHotesse onSigner={async s => {
+        const r = await action('suiviSigner', { id: p.id, saisie: s });
+        if (r.ok) { toast('Engagement signé'); setEcran('fiche'); recharger(); return; }
+        toast(r.erreur || 'Erreur'); if (r.status === 409) { setEcran('fiche'); recharger(); }
+        return { erreurs: r.erreurs };
+      }} />
     </Tiroir>);
   if (ecran === 'annuler') return (
     <Tiroir ouvert titre={'Annuler ' + p.numero + ' ?'} onFermer={fermer} pied={<><button className="btn" type="button" onClick={() => setEcran('fiche')}>Retour</button><button className="btn dang" type="submit" form="f-an" disabled={envoi}>Annuler la promesse</button></>}>
@@ -114,11 +126,23 @@ function Detail({ p, v, fermer, recharger }: { p: LigneVue | null; v: VueStaff; 
   };
   return (
     <Tiroir ouvert titre={titre} onFermer={fermer} pied={<>{p.signe ? <a className="btn" href={'/f/' + p.jeton} target="_blank" rel="noopener noreferrer"><Ic n="ouvre" />Fiche du donateur</a> : null}{!p.annulee ? <button className="btn dang" type="button" onClick={() => { setF({}); setEcran('annuler'); }}>Annuler la promesse</button> : null}</>}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--texte-3)', marginBottom: 8 }}>Table {p.table_num || '?'} · comptée à {heure(p.cree_a)}{p.signe ? ' · ' + (p.rempli_par === 'hotesse' ? 'rempli par ' + (p.hotesse || 'l\'hôtesse') : 'rempli par le donateur') : ''}{p.signe ? ' · nom cité : ' + (p.annoncer_nom ? 'oui' : 'non') : ''}</div>
-      {!p.signe && !p.annulee ? <><div className="att-bloc"><Ic n="info" /><span>Pas encore signée. Une hôtesse doit la faire signer avant la fin de la soirée. Sinon, envoyez au donateur son lien de signature.</span></div>
-        <div className="lien-gen" style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '10px 12px', border: '1px dashed var(--trait-fort)', borderRadius: 10, fontSize: 13, wordBreak: 'break-all', background: '#FBF8F3', margin: '0 0 10px' }}>{urlPublique() + '/p/' + p.jeton}</div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn" type="button" onClick={() => copier(urlPublique() + '/p/' + p.jeton, 'Lien copié')}><Ic n="copie" />Copier le lien</button><a className="btn" href={'https://wa.me/?text=' + encodeURIComponent('Bonjour, voici le lien pour signer votre engagement de don au ' + v.evenement.nom + ' : ' + urlPublique() + '/p/' + p.jeton)} target="_blank" rel="noopener noreferrer"><Ic n="wa" />Envoyer par WhatsApp</a></div></> : null}
-      {p.signe ? <div className="fiche-suivi"><Fiche f={fiche} donateur={false} lien={urlPublique() + '/f/' + p.jeton} /></div> : <div className="f-montant" style={{ textAlign: 'left' }}><b className="num">{libMontant(p)}</b></div>}
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--texte-3)', marginBottom: 8 }}>Table {p.table_num || '?'} · comptée à {heure(p.cree_a)}{p.signe ? ' · ' + (p.rempli_par === 'hotesse' ? 'rempli par ' + (p.hotesse || 'l\'hôtesse') : p.rempli_par === 'suivi' ? 'rempli par le suivi' : 'rempli par le donateur') : ''}{p.signe ? ' · nom cité : ' + (p.annoncer_nom ? 'oui' : 'non') : ''}</div>
+      {!p.signe && !p.annulee ? <>
+        <div className="f-montant" style={{ textAlign: 'left', marginBottom: 12 }}><span>Pas encore signée</span><b className="num">{libMontant(p)}</b></div>
+        <div className="signer-3">
+          <div className="signer-qr"><QR texte={lienSig} /><div><b>Le donateur est devant vous</b><span>Il flashe ce code avec son téléphone, remplit et signe lui-même.</span></div></div>
+          <button className="btn pri grand plein" type="button" onClick={() => setEcran('remplir')}><Ic n="stylo" />Remplir avec lui sur cet écran</button>
+          <div className="signer-envoi"><b>Il n&apos;est pas là : envoyez-lui le lien</b>
+            <div className="champ" style={{ margin: '8px 0' }}><label htmlFor="s-wa">Son numéro WhatsApp</label><input id="s-wa" type="tel" inputMode="tel" placeholder="77 123 45 67" value={telWa} onChange={e => setTelWa(e.target.value)} /></div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <a className="btn or" href={telValide(telWa) ? waLien(telWa, msgSig) : 'https://wa.me/?text=' + encodeURIComponent(msgSig)} target="_blank" rel="noopener noreferrer"><Ic n="wa" />Envoyer par WhatsApp</a>
+              <button className="btn" type="button" onClick={() => copier(lienSig, 'Lien copié')}><Ic n="copie" />Copier le lien</button></div></div>
+        </div></> : null}
+      {p.signe ? <div className="fiche-suivi"><Fiche f={fiche} donateur={false} lien={urlPublique() + '/f/' + p.jeton} /></div> : null}
+      {p.signe && !p.annulee && p.type === 'argent' && p.reglement?.mode === 'cheque' && (!p.cheque || p.cheque.etat === 'rejete') ? <><p className="section-t">Chèque à récupérer</p>
+        <form noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); faire('chequeSuivi', { numero: f.numero, banque: f.banque, montant: Number(f.montant || p.reste) }, 'Chèque reçu enregistré'); }}>
+          {champ('numero', 'Numéro du chèque')}{champ('banque', 'Banque')}{champ('montant', 'Montant du chèque (FCFA)', 'number', String(p.reste))}
+          <button className="btn pri plein" type="submit" disabled={envoi}><Ic n="ok" />Chèque reçu</button></form></> : null}
       {p.cheque ? <><p className="section-t">Chèque</p><table className="lignes"><tbody>
         <tr><td>Numéro</td><td>{p.cheque.numero}</td></tr><tr><td>Banque</td><td>{p.cheque.banque}</td></tr><tr><td>Montant</td><td>{fcfa(p.cheque.montant)}</td></tr>
         <tr><td>Récupéré par</td><td>{p.cheque.recu_par}, {dateHeure(p.cheque.recu_a)}</td></tr><tr><td>État</td><td>{{ a_encaisser: 'À encaisser', encaisse: 'Encaissé', rejete: 'Rejeté' }[p.cheque.etat]}</td></tr></tbody></table>

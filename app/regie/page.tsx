@@ -167,7 +167,7 @@ export default function Regie() {
             {file.length ? <span className="file-att" style={{ alignSelf: 'center' }}>{file.length} en attente d&apos;envoi</span> : null}
           </div>
           <button type="button" className="r-resume" onClick={() => setOnglet('promesses')}>
-            <span><b className="num"><Compteur v={t.promis} /></b>FCFA promis</span>
+            <span><b className="num"><Compteur v={t.promis} /></b>FCFA annoncés</span>
             <span><b className="num"><Compteur v={t.n} /></b>{t.n > 1 ? 'promesses' : 'promesse'}</span>
             <span className={t.aSigner ? 'alerte' : ''}><b className="num"><Compteur v={t.aSigner} /></b>à signer</span>
           </button>
@@ -190,7 +190,7 @@ export default function Regie() {
           <div className="r-cmd">{ECRANS.map(([m, ic, l]) => <button key={m} type="button" className={e.ecran === m ? 'actif' : ''} onClick={() => ecran(m)}><Ic n={ic} />{l}</button>)}</div>
           <button className="btn plein r-ouvrir-m" type="button" onClick={ouvrirEcran}><Ic n="ouvre" />Ouvrir l&apos;écran projeté sur cet appareil</button></div>
         <div className="r-carte r-z-ecran"><h2>En direct</h2><div className="r-totaux">
-          <div className="large"><b className="num"><Compteur v={t.promis} f={fcfa} /></b><span>promis en argent</span></div>
+          <div className="large"><b className="num"><Compteur v={t.promis} f={fcfa} /></b><span>annoncés en argent</span></div>
           <div><b className="num"><Compteur v={t.n} /></b><span>promesses</span></div><div><b className="num"><Compteur v={t.signees} /> / {t.n}</b><span>signées</span></div>
           <div className={t.aSigner ? 'alerte' : ''}><b className="num"><Compteur v={t.aSigner} /></b><span>à faire signer</span></div><div><b className="num"><Compteur v={t.cheques} /></b><span>chèques remis</span></div>
         </div><ul className="r-nature">{v.lignes.filter(l => l.type === 'nature').map(l => <li key={l.id}><span>{l.objet}{l.table_num ? ', table ' + l.table_num : ''}</span><b className="num">{nb(l.quantite)}</b></li>)}</ul></div>

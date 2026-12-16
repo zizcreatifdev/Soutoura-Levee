@@ -138,7 +138,7 @@ export function Fiche({ f, donateur, lien }: { f: DonneesFiche; donateur: boolea
     <div className="d-carte">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}><span style={{ fontSize: 13, fontWeight: 700, color: 'var(--texte-3)', letterSpacing: '.06em' }}>N° {f.numero}</span><Pastille s={f.statut} /></div>
       <div className="f-montant" style={{ marginTop: 10 }}><span>{f.type === 'nature' ? 'Don en nature' : 'Montant de l\'engagement'}</span><b className="num">{libMontantF(f)}</b></div>
-      {f.statut === 'cheque' ? <div className="att-bloc" style={{ marginTop: 12 }}><Ic n="cheque" /><span>Chèque remis à la Fondation. L&apos;engagement sera « Réglé » à l&apos;encaissement.</span></div> : null}
+      {f.statut === 'cheque' ? <div className="att-bloc" style={{ marginTop: 12 }}><Ic n="cheque" /><span>Chèque reçu par la Fondation, merci pour votre don. Il passera en « Réglé » dès son encaissement par la banque.</span></div> : null}
       <table className="lignes" style={{ marginTop: 12 }}><tbody>{lignesFiche(f).map((l, i) => <tr key={i}><td>{l[0]}</td><td>{l[1]}</td></tr>)}</tbody></table>
       {ech ? <><p className="section-t">Échéancier</p><ul className="echeancier">{ech.map(x => <li key={x.date}><span>{dateLongue(x.date)}</span><b>{fcfa(x.montant)}</b></li>)}</ul></> : null}
       {f.signature ? <><p className="section-t">Signature</p><div className="fiche-sig"><img src={f.signature} alt="Signature du donateur" /></div></> : null}
