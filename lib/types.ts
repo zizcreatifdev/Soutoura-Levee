@@ -75,8 +75,8 @@ export interface LigneVue {
   nom?: string; annoncer_nom?: boolean; donateur?: Donateur | null; reglement?: Reglement | null; cheque?: Cheque | null; rempli_par?: string | null; hotesse?: string | null;
   recu?: boolean; notes?: Note[]; relances?: Relance[]; paiements?: Paiement[];
 }
-export interface Totaux { promis: number; n: number; signees: number; aSigner: number; cheques: number; chequesMt: number; encaisse: number; enAttenteCheques: number; aRecouvrer: number; natureTexte: string; natureN: number; parPalier: Record<string, number> }
-export interface VueEcran { rev: number; evenement: Pick<Evenement, 'nom' | 'paliers' | 'palier' | 'ecran' | 'objectif' | 'jauge'> & { merci: string | null; merci_reste: number }; totaux: Totaux }
+export interface Totaux { promis: number; n: number; signees: number; aSigner: number; cheques: number; chequesMt: number; encaisse: number; enAttenteCheques: number; aRecouvrer: number; natureTexte: string; natureListe: { objet: string; q: number }[]; natureN: number; parPalier: Record<string, number> }
+export interface VueEcran { rev: number; evenement: Pick<Evenement, 'nom' | 'paliers' | 'palier' | 'ecran' | 'objectif' | 'jauge'> & { merci: string | null; merci_reste: number }; totaux: Totaux; nature_recent: { id: string; objet: string; quantite: number } | null }
 export interface VueStaff { rev: number; evenement: Omit<Evenement, 'seq'>; totaux: Totaux; lignes: LigneVue[] }
 export interface VueDon {
   numero: string; jeton: string; type: 'argent' | 'nature'; montant: number; objet: string; quantite: number; table_num: string; statut: Statut; regle: number; reste: number; annulee: boolean;

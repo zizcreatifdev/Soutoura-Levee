@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { nb, fcfa } from '@/lib/format';
 import type { VueEcran } from '@/lib/types';
 
@@ -11,6 +11,16 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
   const cle = mode + ':' + (mode === 'palier' ? e.palier : '');
   const entree = apercu || memo.current.cle !== cle ? ' e-entree' : '';
   const n = t.parPalier[String(m)] || 0, avant = memo.current.n[m] == null ? n : memo.current.n[m];
+
+  /* Un don en nature vient d'être annoncé : on le célèbre 7 secondes, une seule fois */
+  const [celebre, setCelebre] = useState<VueEcran['nature_recent']>(null), dejaVus = useRef(new Set<string>());
+  const recent = v.nature_recent;
+  useEffect(() => {
+    if (!recent || dejaVus.current.has(recent.id) || mode === 'pause') return;
+    dejaVus.current.add(recent.id); setCelebre(recent);
+    const t = setTimeout(() => setCelebre(c => (c?.id === recent.id ? null : c)), 7000);
+    return () => clearTimeout(t);
+  }, [recent?.id, mode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
     const ajuster = () => {
@@ -39,6 +49,12 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
     memo.current.total = cible; memo.current.cle = cle; memo.current.n[m] = n;
   });
 
+  const cadeau = <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" /></svg>;
+  const dons = (max: number) => {
+    const L = t.natureListe || []; if (!L.length) return null;
+    const vus = L.length > max ? L.slice(0, max - 1) : L, autres = L.length - vus.length;
+    return <div className="e-dons">{vus.map(d => <span key={d.objet} className="e-don">{cadeau}<b className="num">{nb(d.q)}</b>{d.objet}</span>)}{autres ? <span className="e-don plus">+ {autres} autres dons</span> : null}</div>;
+  };
   const motif = <div className="motif" />;
   const coin = <img className="coin" src="/logo_or.webp" alt="" />;
   const jauge = e.jauge && e.objectif > 0 ? (<><div className="e-jauge"><i style={{ width: Math.min(100, (t.promis / e.objectif) * 100).toFixed(1) + '%' }} /></div><div className="e-jauge-l">Objectif de la soirée : {fcfa(e.objectif)}</div></>) : null;
@@ -46,7 +62,7 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
     <div className="e-total"><div>
       <div className="t-lbl">Total des dons et promesses</div>
       <div className="t-val num"><span data-total>{nb(t.promis)}</span><small>FCFA</small></div>
-      {t.natureTexte ? <div className="nature">{t.natureTexte}</div> : null}
+      {dons(4)}
       {jauge}
     </div></div>
   );
@@ -63,8 +79,8 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
   else if (mode === 'appel') corps = <>{motif}<div className={'e-plan e-appel' + entree}><div className="etiq">Levée de fonds</div><h1>Videz vos poches</h1><p>Chaque franc compte</p></div>{coin}</>;
   else if (mode === 'final') corps = <>{motif}<div className={'e-plan e-fin' + entree}><div className="etiq">Ensemble, ce soir</div>
     <div className="grand num"><span data-total data-depuis="0">{nb(t.promis)}</span></div><div className="fcfa">FCFA</div>
-    <div className="det"><div><b className="num">{t.n}</b>promesses</div>{t.natureN ? <div><b className="num">{t.natureN}</b>dons en nature</div> : null}</div>
-    {t.natureTexte ? <div style={{ fontSize: 32, color: '#E9DCC6', marginTop: 26 }}>{t.natureTexte}</div> : null}
+    <div className="det"><div><b className="num">{t.n}</b>{t.n > 1 ? 'promesses' : 'promesse'}</div>{t.natureN ? <div><b className="num">{t.natureN}</b>{t.natureN > 1 ? 'dons en nature' : 'don en nature'}</div> : null}</div>
+    {t.natureListe?.length ? <div className="e-dons-fin">{dons(9)}</div> : null}
     <div className="merci">Merci pour votre générosité</div></div></>;
   else corps = <div className={'e-plan e-pause' + entree}><img src="/logo_or.webp" alt="9e Gala Soutoura" /></div>;
 
@@ -73,6 +89,10 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
       <div className="scene" ref={scene}>
         {corps}
         {e.merci && mode !== 'pause' ? <div className="e-merci">Merci à {e.merci}</div> : null}
+        {celebre ? <div key={celebre.id} className="e-nature-moment"><div className="carte">
+          <div className="ico">{cadeau}</div><div className="lbl">Don en nature</div>
+          <div className="qte num">{nb(celebre.quantite)}</div><div className="obj">{celebre.objet}</div>
+          <div className="mer">Merci pour ce don</div></div></div> : null}
       </div>
     </div>
   );

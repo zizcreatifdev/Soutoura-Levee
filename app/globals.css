@@ -621,3 +621,27 @@ a.btn{cursor:pointer}
 .aide-chq{margin:8px 0 0;font-size:13px;color:var(--texte-2);text-align:center}
 .a-completer{color:var(--att)!important;font-weight:600;margin-top:4px}
 @media (max-width:900px){ table.empile td:nth-child(7){display:flex!important;flex-direction:column;align-items:flex-end;gap:2px} }
+
+/* =====================================================================
+   Écran projeté : dons en nature
+   ===================================================================== */
+.e-dons{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;max-width:1150px}
+.e-don{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 22px 0 16px;border-radius:999px;background:rgba(215,187,148,.13);border:1px solid rgba(215,187,148,.35);color:#E9DCC6;font-size:24px;font-weight:600;white-space:nowrap}
+.e-don svg{width:26px;height:26px;fill:none;stroke:var(--or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.e-don b{color:#fff;font-weight:800}
+.e-don.plus{padding:0 22px;color:var(--or)}
+.e-dons-fin{margin-top:30px;display:flex;justify-content:center}
+.e-dons-fin .e-dons{justify-content:center;max-width:1500px}
+.e-dons-fin .e-don{height:62px;font-size:28px}
+/* le moment de célébration */
+@keyframes nm-voile{0%{opacity:0}8%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes nm-carte{0%{opacity:0;transform:scale(.7) translateY(40px)}10%{opacity:1;transform:scale(1.04)}16%{transform:scale(1)}88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
+@keyframes nm-ico{0%,12%{transform:scale(0) rotate(-25deg)}22%{transform:scale(1.2) rotate(8deg)}30%,100%{transform:scale(1) rotate(0)}}
+.e-nature-moment{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(5,60,63,.96),rgba(3,30,32,.99));animation:nm-voile 7s ease forwards}
+.e-nature-moment .carte{text-align:center;color:#fff;animation:nm-carte 7s cubic-bezier(.2,1.2,.4,1) forwards}
+.e-nature-moment .ico{width:150px;height:150px;margin:0 auto 26px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center;animation:nm-ico 7s cubic-bezier(.2,1.4,.4,1) forwards;box-shadow:0 0 0 18px rgba(215,187,148,.15),0 0 0 40px rgba(215,187,148,.07)}
+.e-nature-moment .ico svg{width:78px;height:78px;fill:none;stroke:var(--vert);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.e-nature-moment .lbl{font-size:30px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--or)}
+.e-nature-moment .qte{font-size:230px;font-weight:800;line-height:1;margin-top:18px;letter-spacing:-.02em}
+.e-nature-moment .obj{font-size:76px;font-weight:700;line-height:1.1;max-width:1600px;margin:6px auto 0}
+.e-nature-moment .mer{font-size:34px;color:#E9DCC6;margin-top:34px}

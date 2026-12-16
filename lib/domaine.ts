@@ -30,10 +30,18 @@ export function nomDonateur(d: Donateur | null | undefined): string {
 export function libMontant(p: { type: string; montant: number; quantite: number; objet: string }): string {
   return p.type === 'nature' ? nb(p.quantite) + ' ' + p.objet.toLowerCase() : fcfa(p.montant);
 }
+/* Regroupe les dons en nature identiques : « Scanner », « scanners » et « SCANNERS » ne font qu'une ligne */
+const cleObjet = (o: string) => o.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).map(m => m.length > 3 ? m.replace(/[sx]$/, '') : m).join(' ');
+export function natureListe(L: { objet: string; quantite: number }[]): { objet: string; q: number }[] {
+  const g = new Map<string, { objet: string; q: number }>();
+  L.forEach(p => {
+    const k = cleObjet(p.objet), o = p.objet.trim().toLowerCase(), x = g.get(k);
+    if (x) { x.q += p.quantite; if (o.length > x.objet.length) x.objet = o; } else g.set(k, { objet: o, q: p.quantite });
+  });
+  return [...g.values()];
+}
 export function natureTexte(L: { objet: string; quantite: number }[]): string {
-  const g: Record<string, { objet: string; q: number }> = {};
-  L.forEach(p => { const k = p.objet.trim().toLowerCase(); g[k] = g[k] || { objet: p.objet.trim(), q: 0 }; g[k].q += p.quantite; });
-  return Object.values(g).map(x => '+ ' + nb(x.q) + ' ' + x.objet.toLowerCase()).join('   ·   ');
+  return natureListe(L).map(x => '+ ' + nb(x.q) + ' ' + x.objet).join('   ·   ');
 }
 export function echeances(montant: number, r: Reglement | null | undefined): { date: string; montant: number }[] | null {
   if (!r || !r.date || !r.fois || r.fois < 2) return null;
@@ -43,7 +51,7 @@ export function echeances(montant: number, r: Reglement | null | undefined): { d
 }
 export function totaux(e: Etat): Totaux {
   const A = e.promesses.filter(p => !p.annulee), arg = A.filter(p => p.type === 'argent'), nat = A.filter(p => p.type === 'nature');
-  const t: Totaux = { promis: 0, n: arg.length, signees: 0, aSigner: 0, cheques: 0, chequesMt: 0, encaisse: 0, enAttenteCheques: 0, aRecouvrer: 0, natureTexte: natureTexte(nat), natureN: nat.length, parPalier: {} };
+  const t: Totaux = { promis: 0, n: arg.length, signees: 0, aSigner: 0, cheques: 0, chequesMt: 0, encaisse: 0, enAttenteCheques: 0, aRecouvrer: 0, natureTexte: natureTexte(nat), natureListe: natureListe(nat), natureN: nat.length, parPalier: {} };
   arg.forEach(p => {
     t.promis += p.montant; t.encaisse += regle(p);
     const st = statut(p);

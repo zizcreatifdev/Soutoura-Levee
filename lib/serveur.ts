@@ -49,7 +49,12 @@ export function vueStaff(e: Etat, role: Role): VueStaff {
 }
 export function vueEcran(e: Etat): VueEcran {
   const ev = e.evenement, reste = ev.merci_jusqua ? new Date(ev.merci_jusqua).getTime() - Date.now() : 0;
-  return { rev: ev.rev, evenement: { nom: ev.nom, paliers: ev.paliers, palier: ev.palier, ecran: ev.ecran, objectif: ev.objectif, jauge: ev.jauge, merci: reste > 0 ? ev.merci_nom : null, merci_reste: Math.max(0, reste) }, totaux: totaux(e) };
+  return { rev: ev.rev, evenement: { nom: ev.nom, paliers: ev.paliers, palier: ev.palier, ecran: ev.ecran, objectif: ev.objectif, jauge: ev.jauge, merci: reste > 0 ? ev.merci_nom : null, merci_reste: Math.max(0, reste) }, totaux: totaux(e), nature_recent: natureRecent(e) };
+}
+/* Le dernier don en nature des 12 dernières secondes : l'écran le célèbre une fois (objet et quantité seulement, jamais de nom) */
+function natureRecent(e: Etat): VueEcran['nature_recent'] {
+  const n = e.promesses.filter(p => p.type === 'nature' && !p.annulee).sort((a, b) => b.cree_a.localeCompare(a.cree_a))[0];
+  return n && Date.now() - new Date(n.cree_a).getTime() < 12000 ? { id: n.id, objet: n.objet.trim().toLowerCase(), quantite: n.quantite } : null;
 }
 export async function vueDon(p: Promesse): Promise<VueDon> {
   const e = await depot().charger();
