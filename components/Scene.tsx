@@ -76,7 +76,12 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
         <div className={'e-mains' + (n ? '' : ' vide')}>{n ? <><div className="pts">{pts}</div><b>{n}{n > 1 ? ' promesses' : ' promesse'}</b></> : <b>Qui commence ?</b>}</div>
       </div>{total}</>;
   }
-  else if (mode === 'appel') corps = <>{motif}<div className={'e-plan e-appel' + entree}><div className="etiq">Levée de fonds</div><h1>Videz vos poches</h1><p>Chaque franc compte</p></div>{coin}</>;
+  else if (mode === 'appel') corps = <>{motif}<div className={'e-plan e-appel' + entree}>
+    <div className="ap-txt"><div className="etiq">Le lékété de Soutoura</div><h1>Videz vos<br />poches</h1><p>Chaque franc compte</p></div>
+    <div className="lekete" aria-hidden="true"><div className="halo" />
+      {[0, 1, 2, 3, 4, 5].map(i => <span key={i} className={'piece p' + i} />)}
+      <img src="/lekete.webp" alt="" /><div className="ombre" /></div>
+  </div>{coin}</>;
   else if (mode === 'final') corps = <>{motif}<div className={'e-plan e-fin' + entree}><div className="etiq">Ensemble, ce soir</div>
     <div className="grand num"><span data-total data-depuis="0">{nb(t.promis)}</span></div><div className="fcfa">FCFA</div>
     <div className="det"><div><b className="num">{t.n}</b>{t.n > 1 ? 'promesses' : 'promesse'}</div>{t.natureN ? <div><b className="num">{t.natureN}</b>{t.natureN > 1 ? 'dons en nature' : 'don en nature'}</div> : null}</div>

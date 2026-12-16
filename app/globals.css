@@ -645,3 +645,25 @@ a.btn{cursor:pointer}
 .e-nature-moment .qte{font-size:230px;font-weight:800;line-height:1;margin-top:18px;letter-spacing:-.02em}
 .e-nature-moment .obj{font-size:76px;font-weight:700;line-height:1.1;max-width:1600px;margin:6px auto 0}
 .e-nature-moment .mer{font-size:34px;color:#E9DCC6;margin-top:34px}
+
+/* =====================================================================
+   Écran « Videz vos poches » : le lékété de Soutoura
+   ===================================================================== */
+.e-appel{flex-direction:row;align-items:center;justify-content:space-between;gap:40px;padding-right:120px}
+.e-appel .ap-txt{flex:1;min-width:0}
+.e-appel .lekete{position:relative;width:700px;height:640px;flex:none;margin-top:-40px}
+.lekete img{position:absolute;left:20px;bottom:70px;width:660px;z-index:2;animation:lk-flotte 5s ease-in-out infinite;filter:drop-shadow(0 24px 30px rgba(0,0,0,.35))}
+.lekete .ombre{position:absolute;left:110px;right:110px;bottom:40px;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:1;animation:lk-ombre 5s ease-in-out infinite}
+.lekete .halo{position:absolute;left:50%;top:48%;width:820px;height:820px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(215,187,148,.28),rgba(215,187,148,.08) 55%,transparent);z-index:0;animation:lk-halo 5s ease-in-out infinite}
+@keyframes lk-flotte{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-16px) rotate(1deg)}}
+@keyframes lk-ombre{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.88);opacity:.7}}
+@keyframes lk-halo{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+/* pièces dorées qui tombent dans le lékété */
+.lekete .piece{position:absolute;top:40px;width:46px;height:46px;border-radius:50%;z-index:1;background:radial-gradient(circle at 35% 30%,#F3E2C3,#D7BB94 45%,#A9875A);box-shadow:inset 0 0 0 4px rgba(255,255,255,.25),inset 0 0 0 9px rgba(169,135,90,.6);opacity:0;animation:lk-piece 3.2s cubic-bezier(.45,0,.9,.6) infinite}
+.lekete .p0{left:250px;animation-delay:0s}
+.lekete .p1{left:380px;animation-delay:.55s;width:38px;height:38px}
+.lekete .p2{left:310px;animation-delay:1.1s}
+.lekete .p3{left:430px;animation-delay:1.65s;width:40px;height:40px}
+.lekete .p4{left:200px;animation-delay:2.2s;width:36px;height:36px}
+.lekete .p5{left:340px;animation-delay:2.7s}
+@keyframes lk-piece{0%{opacity:0;transform:translateY(-140px) rotateY(0) scale(.9)}12%{opacity:1}70%{opacity:1}85%{opacity:0;transform:translateY(250px) rotateY(540deg) scale(.75)}100%{opacity:0;transform:translateY(250px) scale(.75)}}
