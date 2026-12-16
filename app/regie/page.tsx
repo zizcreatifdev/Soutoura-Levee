@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Scene from '@/components/Scene';
-import { Ic, Pastille, Tiroir, action, api, nouvelId, toast, useClasseCorps, useEtat } from '@/components/outils';
+import { Compteur, Ic, Pastille, Tiroir, action, api, nouvelId, toast, useClasseCorps, useEtat } from '@/components/outils';
 import { libMontant } from '@/lib/domaine';
 import { fcfa, heure, nb } from '@/lib/format';
 import type { LigneVue, ModeEcran, VueEcran, VueStaff } from '@/lib/types';
@@ -24,7 +24,8 @@ export default function Regie() {
   const [palierLocal, setPalierLocal] = useState<number | null>(null);
   const [onglet, setOnglet] = useState<'compter' | 'promesses' | 'ecran'>('compter');
   const tabRef = useRef<HTMLInputElement>(null), envoiEnCours = useRef(false), clavierOuvert = useRef(false);
-  const bandeau = useRef<HTMLDivElement>(null);
+  const bandeau = useRef<HTMLDivElement>(null), sens = useRef<'g' | 'd' | ''>('');
+  const [bulles, setBulles] = useState<number[]>([]);
 
   /* Sur ordinateur, le curseur reste dans le champ table. Sur téléphone, on ne rouvre le clavier que s'il était déjà ouvert. */
   const refocus = useCallback((force = false) => {
@@ -74,10 +75,13 @@ export default function Regie() {
     const id = nouvelId(), t = table.trim();
     enfiler('ajouter', { id, montant, table: t });
     toast('Promesse : ' + fcfa(montant) + (t ? ', table ' + t : ''));
+    const b = Date.now(); setBulles(x => [...x.slice(-4), b]); setTimeout(() => setBulles(x => x.filter(y => y !== b)), 900);
+    try { navigator.vibrate?.(14); } catch { /* sans vibreur */ }
     setTable(''); refocus(clavierOuvert.current);
   }
   async function allerPalier(i: number) {
     if (!e || i < 0 || i >= e.paliers.length) return;
+    sens.current = i > palierIdx ? 'd' : 'g';
     setPalierLocal(i);
     const r = await action('palier', { index: i });
     if (!r.ok) { setPalierLocal(null); toast(r.reseau ? 'Pas de connexion : palier non changé' : r.erreur || 'Erreur'); }
@@ -119,7 +123,7 @@ export default function Regie() {
   if (!v || !e || !vueEcran) return <div className="chargement">{erreur || 'Chargement de la régie…'}</div>;
   const t = v.totaux, lignes = [...v.lignes].reverse();
   const nAuPalier = t.parPalier[String(montant)] || 0;
-  const listePaliers = e.paliers.map((m, i) => { const n = t.parPalier[String(m)] || 0; return <button key={m} type="button" className={'num' + (i === palierIdx ? ' cour' : n ? ' fait' : '')} aria-current={i === palierIdx ? 'true' : undefined} onClick={() => allerPalier(i)}><span>{nb(m)}</span>{n ? <small>{n}</small> : null}</button>; });
+  const listePaliers = e.paliers.map((m, i) => { const n = t.parPalier[String(m)] || 0; return <button key={m} type="button" className={'num' + (i === palierIdx ? ' cour' : n ? ' fait' : '')} aria-current={i === palierIdx ? 'true' : undefined} onClick={() => allerPalier(i)}><span>{nb(m)}</span>{n ? <small key={n} className="pop">{n}</small> : null}</button>; });
   const ouvrirEcran = () => { const w = window.open('/ecran', 'soutoura-ecran', 'width=1280,height=720'); if (!w) toast('Autorisez les fenêtres pop-up pour ce site'); };
   const recents = new Set(v.lignes.filter(l => Date.now() - new Date(l.cree_a).getTime() < 2500).map(l => l.id));
 
@@ -133,9 +137,9 @@ export default function Regie() {
       <button className="btn petit r-ouvrir" type="button" aria-label="Ouvrir l'écran projeté" onClick={ouvrirEcran}><Ic n="ouvre" /><span className="lbl-btn">Ouvrir l&apos;écran projeté</span></button>
       <button className="btn petit" type="button" aria-label="Réglages" onClick={() => setTiroir('reglages')}><Ic n="reglages" /><span className="lbl-btn">Réglages</span></button>
       <button className="btn petit" type="button" aria-label="Quitter" onClick={async () => { await api('/api/sortie', { role: 'regie' }); window.location.href = '/'; }}><Ic n="sortir" /></button>
-      <nav className="r-onglets" aria-label="Sections de la régie">
+      <nav className="r-onglets" aria-label="Sections de la régie" data-o={onglet}>
         <button type="button" aria-pressed={onglet === 'compter'} onClick={() => setOnglet('compter')}><Ic n="plus" />Compter</button>
-        <button type="button" aria-pressed={onglet === 'promesses'} onClick={() => setOnglet('promesses')}><Ic n="liste" />Promesses<small>{t.n + file.length}</small></button>
+        <button type="button" aria-pressed={onglet === 'promesses'} onClick={() => setOnglet('promesses')}><Ic n="liste" />Promesses<small key={t.n + file.length} className="pop">{t.n + file.length}</small></button>
         <button type="button" aria-pressed={onglet === 'ecran'} onClick={() => setOnglet('ecran')}><Ic n="ecran" />Écran</button>
       </nav>
     </header>
@@ -147,14 +151,14 @@ export default function Regie() {
         <div className="r-carte r-z-compter">
           <div className="r-meta"><span>Palier {palierIdx + 1} sur {e.paliers.length}</span><span>{nAuPalier ? nAuPalier + (nAuPalier > 1 ? ' promesses' : ' promesse') + ' ici' : 'Aucune promesse ici'}</span></div>
           <div className="r-palier"><button className="icone-btn" type="button" disabled={palierIdx <= 0} onClick={() => allerPalier(palierIdx - 1)} aria-label="Palier précédent"><Ic n="gauche" /><span className="voisin num">{palierIdx > 0 ? nb(e.paliers[palierIdx - 1]) : 'Début'}</span></button>
-            <div className="mt"><b className={'num' + (nb(montant).length > 10 ? ' long' : '')}>{nb(montant)}</b><span>FCFA</span></div>
+            <div className="mt"><b key={palierIdx} className={'num glisse' + (sens.current ? '-' + sens.current : '') + (nb(montant).length > 10 ? ' long' : '')}>{nb(montant)}</b><span>FCFA</span></div>
             <button className="icone-btn" type="button" disabled={palierIdx >= e.paliers.length - 1} onClick={() => allerPalier(palierIdx + 1)} aria-label="Palier suivant"><span className="voisin num">{palierIdx < e.paliers.length - 1 ? nb(e.paliers[palierIdx + 1]) : 'Fin'}</span><Ic n="droite" /></button></div>
           <div className="paliers-m" ref={bandeau}>{listePaliers}</div>
           <div className="r-saisie">
             <div className="r-table"><label htmlFor="r-tab">Table</label><input id="r-tab" ref={tabRef} inputMode="numeric" autoComplete="off" maxLength={4} placeholder="?" value={table}
               onFocus={() => { clavierOuvert.current = true; }} onBlur={() => { setTimeout(() => { clavierOuvert.current = document.activeElement === tabRef.current; }, 0); }}
               onChange={ev => setTable(ev.target.value.replace(/[^\dA-Za-z]/g, ''))} onKeyDown={ev => { if (ev.key === 'Enter') { ev.preventDefault(); ajouter(); } }} /></div>
-            <button className="r-plus" type="button" onPointerDown={() => { clavierOuvert.current = document.activeElement === tabRef.current; }} onClick={ajouter}><Ic n="plus" />1 promesse <kbd>Entrée</kbd></button>
+            <button className="r-plus" type="button" onPointerDown={() => { clavierOuvert.current = document.activeElement === tabRef.current; }} onClick={ajouter}><Ic n="plus" />1 promesse <kbd>Entrée</kbd>{bulles.map(b => <span key={b} className="bulle" aria-hidden="true">+1</span>)}</button>
           </div>
           <div className="r-actions">
             <button className="btn" type="button" onClick={() => setTiroir('libre')}><Ic n="montant" />Montant libre</button>
@@ -163,9 +167,9 @@ export default function Regie() {
             {file.length ? <span className="file-att" style={{ alignSelf: 'center' }}>{file.length} en attente d&apos;envoi</span> : null}
           </div>
           <button type="button" className="r-resume" onClick={() => setOnglet('promesses')}>
-            <span><b className="num">{nb(t.promis)}</b>FCFA promis</span>
-            <span><b className="num">{t.n}</b>{t.n > 1 ? 'promesses' : 'promesse'}</span>
-            <span className={t.aSigner ? 'alerte' : ''}><b className="num">{t.aSigner}</b>à signer</span>
+            <span><b className="num"><Compteur v={t.promis} /></b>FCFA promis</span>
+            <span><b className="num"><Compteur v={t.n} /></b>{t.n > 1 ? 'promesses' : 'promesse'}</span>
+            <span className={t.aSigner ? 'alerte' : ''}><b className="num"><Compteur v={t.aSigner} /></b>à signer</span>
           </button>
         </div>
         <div className="r-carte r-z-promesses"><h2>Promesses de la soirée</h2><div style={{ overflow: 'auto' }}><table className="r-journal">
@@ -186,9 +190,9 @@ export default function Regie() {
           <div className="r-cmd">{ECRANS.map(([m, ic, l]) => <button key={m} type="button" className={e.ecran === m ? 'actif' : ''} onClick={() => ecran(m)}><Ic n={ic} />{l}</button>)}</div>
           <button className="btn plein r-ouvrir-m" type="button" onClick={ouvrirEcran}><Ic n="ouvre" />Ouvrir l&apos;écran projeté sur cet appareil</button></div>
         <div className="r-carte r-z-ecran"><h2>En direct</h2><div className="r-totaux">
-          <div className="large"><b className="num">{fcfa(t.promis)}</b><span>promis en argent</span></div>
-          <div><b className="num">{t.n}</b><span>promesses</span></div><div><b className="num">{t.signees} / {t.n}</b><span>signées</span></div>
-          <div className={t.aSigner ? 'alerte' : ''}><b className="num">{t.aSigner}</b><span>à faire signer</span></div><div><b className="num">{t.cheques}</b><span>chèques remis</span></div>
+          <div className="large"><b className="num"><Compteur v={t.promis} f={fcfa} /></b><span>promis en argent</span></div>
+          <div><b className="num"><Compteur v={t.n} /></b><span>promesses</span></div><div><b className="num"><Compteur v={t.signees} /> / {t.n}</b><span>signées</span></div>
+          <div className={t.aSigner ? 'alerte' : ''}><b className="num"><Compteur v={t.aSigner} /></b><span>à faire signer</span></div><div><b className="num"><Compteur v={t.cheques} /></b><span>chèques remis</span></div>
         </div><ul className="r-nature">{v.lignes.filter(l => l.type === 'nature').map(l => <li key={l.id}><span>{l.objet}{l.table_num ? ', table ' + l.table_num : ''}</span><b className="num">{nb(l.quantite)}</b></li>)}</ul></div>
       </div>
     </div>

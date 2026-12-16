@@ -523,3 +523,89 @@ a.btn{cursor:pointer}
   .d-carte{padding:16px}
   .lignes td:first-child{width:40%}
 }
+
+/* =====================================================================
+   Micro-animations : courtes, utiles, jamais bloquantes pour la saisie
+   ===================================================================== */
+:root{--ressort:cubic-bezier(.2,1.35,.4,1);--doux:cubic-bezier(.2,.8,.2,1)}
+@keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes apparait{from{opacity:0}to{opacity:1}}
+@keyframes pop-in{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rebond{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes glisse-d{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes glisse-g{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes bulle{0%{opacity:0;transform:translate(-50%,0) scale(.6)}18%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-62px) scale(1)}}
+@keyframes secoue{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes trace{to{stroke-dashoffset:0}}
+@keyframes souffle{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* toucher : chaque bouton répond sous le doigt */
+.btn,.icone-btn,.r-plus,.r-cmd button,.paliers button,.paliers-m button,.s-filtres button,.m-filtres button,.carte-p,.acces .tuile,.r-onglets button,.r-resume,.choix label{transition:transform .14s var(--doux),background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+.btn:active:not(:disabled),.icone-btn:active:not(:disabled),.r-cmd button:active,.paliers button:active,.paliers-m button:active,.s-filtres button:active,.m-filtres button:active,.r-onglets button:active,.r-resume:active{transform:scale(.96)}
+.carte-p:active,.acces .tuile:active{transform:scale(.985)}
+.r-plus:active{transform:scale(.97)}
+.acces .tuile:hover{transform:translateY(-2px)}
+
+/* messages, tiroirs, voile */
+.toast{transition:opacity .2s,transform .35s var(--ressort)}
+.tiroir{transition:transform .32s var(--doux),visibility 0s linear .32s}
+.tiroir.ouvert{transition:transform .32s var(--doux),visibility 0s}
+.voile{display:block;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.voile.ouvert{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+.tiroir.ouvert .tiroir-c>*{animation:monte .35s var(--doux) backwards .08s}
+
+/* pastilles de statut et compteurs qui changent */
+.statut.change{animation:rebond .45s var(--ressort)}
+.pop{animation:pop-in .35s var(--ressort) backwards}
+.chargement{animation:souffle 1.4s ease-in-out infinite}
+
+/* accueil et code */
+.acc .lockup{animation:apparait .6s ease backwards}
+.acc h1,.acc .date{animation:monte .5s var(--doux) backwards .1s}
+.acces .tuile{animation:monte .45s var(--doux) backwards}
+.acces .tuile:nth-child(2){animation-delay:.06s}.acces .tuile:nth-child(3){animation-delay:.12s}.acces .tuile:nth-child(4){animation-delay:.18s}
+.pin-box{animation:monte .45s var(--doux) backwards .05s}
+.pin-box.secoue{animation:secoue .45s ease backwards}
+
+/* régie */
+.r-palier .mt b.glisse{animation:apparait .3s ease}
+.r-palier .mt b.glisse-d{animation:glisse-d .28s var(--doux)}
+.r-palier .mt b.glisse-g{animation:glisse-g .28s var(--doux)}
+.r-plus{position:relative;overflow:visible}
+.r-plus .bulle{position:absolute;left:50%;top:6px;pointer-events:none;background:#fff;color:var(--vert);font-size:17px;font-weight:800;padding:4px 11px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:bulle .9s var(--doux) forwards}
+.r-journal tr.neuf{animation:monte .4s var(--doux) backwards}
+.r-cmd button.actif svg{animation:rebond .4s var(--ressort)}
+.r-onglets small.pop{animation:rebond .4s var(--ressort)}
+@media (max-width:760px){
+  .r-onglets{position:relative}
+  .r-onglets button,.r-onglets button[aria-pressed=true]{border-bottom-color:transparent}
+  .r-onglets::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% / 3);height:2px;background:var(--or);border-radius:2px;transition:transform .3s var(--doux)}
+  .r-onglets[data-o=promesses]::after{transform:translateX(100%)}
+  .r-onglets[data-o=ecran]::after{transform:translateX(200%)}
+  .r-z-compter,.r-z-promesses,.r-z-ecran{animation:monte .3s var(--doux) backwards}
+  .r-grille[data-onglet] .r-z-ecran+.r-z-ecran{animation-delay:.05s}
+}
+
+/* hôtesse : les cartes arrivent en cascade */
+.carte-p{animation:monte .35s var(--doux) backwards;animation-delay:calc(var(--i,0) * 35ms)}
+
+/* suivi */
+.s-prog .barre i{transition:width .8s var(--doux)}
+.s-table tbody tr{animation:apparait .3s ease backwards}
+.s-kpi>div{animation:monte .4s var(--doux) backwards}
+.s-kpi>div:nth-child(2){animation-delay:.04s}.s-kpi>div:nth-child(3){animation-delay:.08s}.s-kpi>div:nth-child(4){animation-delay:.12s}.s-kpi>div:nth-child(5){animation-delay:.16s}
+
+/* donateur */
+.m-corps>.d-carte{animation:monte .45s var(--doux) backwards}
+.m-corps>.d-carte:nth-child(2){animation-delay:.07s}.m-corps>.d-carte:nth-child(3){animation-delay:.14s}
+.bravo{display:flex;align-items:center;gap:14px;background:var(--ok-fond);color:var(--ok);border-radius:16px;padding:16px 18px;margin-bottom:14px;animation:monte .45s var(--doux) backwards}
+.bravo b{display:block;font-size:16px}
+.bravo span{display:block;font-size:13.5px;color:var(--texte-2);margin-top:2px}
+.coche-anim{width:48px;height:48px;flex:none;fill:none;stroke:var(--ok);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.coche-anim circle{stroke-dasharray:150;stroke-dashoffset:150;animation:trace .6s var(--doux) forwards .1s}
+.coche-anim path{stroke-dasharray:40;stroke-dashoffset:40;animation:trace .35s var(--doux) forwards .6s}
+
+/* respect des réglages d'accessibilité : pas de mouvement si la personne l'a demandé */
+@media (prefers-reduced-motion:reduce){
+  *:not(.scene *),*:not(.scene *)::before,*:not(.scene *)::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}

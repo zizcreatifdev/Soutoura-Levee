@@ -39,8 +39,8 @@ export default function Hotesse() {
       <div className="m-corps">
         <div className="m-filtres" role="group">{FILTRES.map(([k, t]) => <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>{t}<small>{v.lignes.filter(l => filtre(l, k)).length}</small></button>)}</div>
         <label className="m-cherche"><Ic n="cherche" /><span className="sr">Chercher une table</span><input inputMode="numeric" placeholder="Numéro de table" value={q} onChange={e => setQ(e.target.value.trim())} /></label>
-        {L.length ? L.map(l => (
-          <button key={l.id} className="carte-p" type="button" onClick={() => { setOuverte(l.id); setMode('vue'); }}>
+        {L.length ? L.map((l, i) => (
+          <button key={l.id} className="carte-p" style={{ ['--i' as any]: Math.min(i, 8) }} type="button" onClick={() => { setOuverte(l.id); setMode('vue'); }}>
             <span className="tb"><span>Table</span><b>{l.table_num || '?'}</b></span>
             <span className="inf"><b className="num">{libMontant(l)}</b><span>{l.signe ? l.nom : l.numero + ' · ' + ilYa(l.cree_a)}</span><span style={{ marginTop: 5 }}><Pastille s={l.statut} /></span></span>
             <span className="chev"><Ic n="droite" /></span>

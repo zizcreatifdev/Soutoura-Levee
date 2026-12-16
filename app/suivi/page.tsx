@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Fiche, type DonneesFiche } from '@/components/Engagement';
-import { Ic, Pastille, Tiroir, action, api, copier, toast, urlPublique, useClasseCorps, useEtat } from '@/components/outils';
+import { Compteur, Ic, Pastille, Tiroir, action, api, copier, toast, urlPublique, useClasseCorps, useEtat } from '@/components/outils';
 import { libMontant, MODES, MODES_PAIEMENT, nomDonateur } from '@/lib/domaine';
 import { dateHeure, dateLongue, fcfa, heure, telAffiche, waLien } from '@/lib/format';
 import type { LigneVue, VueStaff } from '@/lib/types';
@@ -36,11 +36,11 @@ export default function Suivi() {
     </div></header>
     <main className="s-main">
       <div className="s-kpi">
-        <div><b className="num">{fcfa(t.promis)}</b><span>promis en argent</span></div>
-        <div><b className="num">{fcfa(t.encaisse)}</b><span>encaissé</span></div>
-        <div><b className="num">{fcfa(t.promis - t.encaisse)}</b><span>reste à encaisser</span></div>
-        <div><b className="num">{fcfa(t.chequesMt)}</b><span>{t.cheques} {t.cheques > 1 ? 'chèques remis' : 'chèque remis'}, à encaisser</span></div>
-        <div className={t.aSigner ? 'alerte' : ''}><b className="num">{t.aSigner}</b><span>promesses à faire signer</span></div>
+        <div><b className="num"><Compteur v={t.promis} f={fcfa} /></b><span>promis en argent</span></div>
+        <div><b className="num"><Compteur v={t.encaisse} f={fcfa} /></b><span>encaissé</span></div>
+        <div><b className="num"><Compteur v={t.promis - t.encaisse} f={fcfa} /></b><span>reste à encaisser</span></div>
+        <div><b className="num"><Compteur v={t.chequesMt} f={fcfa} /></b><span>{t.cheques} {t.cheques > 1 ? 'chèques remis' : 'chèque remis'}, à encaisser</span></div>
+        <div className={t.aSigner ? 'alerte' : ''}><b className="num"><Compteur v={t.aSigner} /></b><span>promesses à faire signer</span></div>
       </div>
       <div className="s-prog"><div className="barre"><i style={{ width: enc.toFixed(2) + '%', background: 'var(--vert)' }} /><i style={{ width: chq.toFixed(2) + '%', background: 'var(--or)' }} /></div>
         <div className="leg"><span style={{ ['--c' as any]: 'var(--vert)' }}>Encaissé {Math.round(enc)} %</span><span style={{ ['--c' as any]: 'var(--or)' }}>Chèques en attente {Math.round(chq)} %</span><span style={{ ['--c' as any]: 'var(--sable)' }}>Reste {Math.max(0, Math.round(100 - enc - chq))} %</span></div></div>
@@ -50,7 +50,7 @@ export default function Suivi() {
       </div>
       <div className="s-table-w"><table className="s-table empile">
         <thead><tr><th>N°</th><th>Donateur</th><th>Table</th><th className="r">Promesse</th><th className="r">Réglé</th><th>Règlement prévu</th><th>Statut</th><th>Dernière relance</th></tr></thead>
-        <tbody>{L.length ? L.map(l => {
+        <tbody key={f}>{L.length ? L.map(l => {
           const r = l.reglement, d = l.donateur, rel = l.relances?.[l.relances.length - 1];
           return <tr key={l.id} onClick={() => setOuverte(l.id)} tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') setOuverte(l.id); }}>
             <td className="num c-num" data-l="N°"><b>{l.numero}</b></td>

@@ -49,7 +49,29 @@ export function Tiroir({ ouvert, titre, onFermer, children, pied }: { ouvert: bo
   </>);
 }
 
-export function Pastille({ s }: { s: Statut }) { const l = LIB[s]; return <span className={'statut s-' + l[1]}>{l[0]}</span>; }
+export function Pastille({ s }: { s: Statut }) {
+  const l = LIB[s], avant = useRef(s), [change, setChange] = useState(0);
+  useEffect(() => { if (avant.current !== s) { avant.current = s; setChange(c => c + 1); } }, [s]);
+  return <span key={change} className={'statut s-' + l[1] + (change ? ' change' : '')}>{l[0]}</span>;
+}
+
+/* ---------- chiffre qui défile jusqu'à sa nouvelle valeur ---------- */
+const nbFr = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+export function Compteur({ v, f = nbFr }: { v: number; f?: (n: number) => string }) {
+  const [aff, setAff] = useState(v), cour = useRef(v), raf = useRef(0);
+  useEffect(() => {
+    const depart = cour.current; if (depart === v) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { cour.current = v; setAff(v); return; }
+    const t0 = performance.now(), duree = 750, pasArrondi = Math.abs(v - depart) >= 100000 ? 1000 : 1;
+    const pas = (t: number) => {
+      const k = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - k, 3);
+      const x = k < 1 ? Math.round((depart + (v - depart) * e) / pasArrondi) * pasArrondi : v;
+      cour.current = x; setAff(x); if (k < 1) raf.current = requestAnimationFrame(pas);
+    };
+    raf.current = requestAnimationFrame(pas); return () => cancelAnimationFrame(raf.current);
+  }, [v]);
+  return <>{f(aff)}</>;
+}
 
 export function QR({ texte, className }: { texte: string; className?: string }) {
   const q = qrcode(0, 'M'); q.addData(texte); q.make();

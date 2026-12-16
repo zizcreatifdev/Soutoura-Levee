@@ -8,7 +8,7 @@ import type { VueDon } from '@/lib/types';
 export default function Donateur({ jeton }: { jeton: string }) {
   useClasseCorps('v-donateur');
   const [v, setV] = useState<VueDon | null>(null), [err, setErr] = useState('');
-  const saisie = useRef(false);
+  const saisie = useRef(false), [bravo, setBravo] = useState(false);
   const charger = useCallback(async () => {
     const r = await api<VueDon>('/api/don/' + jeton);
     if (r.ok && r.data) { if (!saisie.current || r.data.signe || r.data.annulee) setV(r.data); setErr(''); }
@@ -26,7 +26,7 @@ export default function Donateur({ jeton }: { jeton: string }) {
       <div className="d-carte">
         <FormEngagement type={v.type} montant={v.montant} evDate={v.evenement.date} maxDate={v.maxDate} parHotesse={false} onSaisie={() => { saisie.current = true; }} onSigner={async s => {
           const r = await api<VueDon>('/api/don/' + jeton, { saisie: s });
-          if (r.ok && r.data) { saisie.current = false; setV(r.data); window.scrollTo(0, 0); toast('Merci, votre engagement est signé'); return; }
+          if (r.ok && r.data) { saisie.current = false; setBravo(true); setV(r.data); window.scrollTo(0, 0); toast('Merci, votre engagement est signé'); return; }
           if (r.status === 409) { saisie.current = false; toast(r.erreur || 'Déjà signé'); charger(); return; }
           toast(r.reseau ? 'Pas de connexion : réessayez' : r.erreur || 'Erreur');
           return { erreurs: r.erreurs };
@@ -39,5 +39,7 @@ export default function Donateur({ jeton }: { jeton: string }) {
     reglement: v.reglement, cheque: v.cheque ? { banque: v.cheque.banque, numero: v.cheque.numero_masque } : null, signe_a: v.signe_a, signature: v.signature,
     evenement: { nom: v.evenement.nom, lieu: v.evenement.lieu, wave: v.evenement.wave, om: v.evenement.om }
   };
-  return <div className="mob">{tete}<div className="m-corps"><Fiche f={f} donateur lien={urlPublique() + '/f/' + v.jeton} /></div></div>;
+  return <div className="mob">{tete}<div className="m-corps">{bravo ? <div className="bravo" role="status">
+    <svg className="coche-anim" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" /><path d="M15.5 27.5l7 7 14-15" /></svg>
+    <div><b>Merci, votre engagement est signé</b><span>Gardez votre fiche : téléchargez-la ou envoyez-la sur WhatsApp.</span></div></div> : null}<Fiche f={f} donateur lien={urlPublique() + '/f/' + v.jeton} /></div></div>;
 }
