@@ -48,16 +48,16 @@ export default function Suivi() {
         <div className="s-filtres" role="group">{FS.map(([k, n]) => <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>{n}<small>{v.lignes.filter(l => filtre(l, k)).length}</small></button>)}</div>
         <label className="s-cherche"><Ic n="cherche" /><span className="sr">Rechercher</span><input type="search" placeholder="Nom, téléphone, N° ou table" value={q} onChange={e => setQ(e.target.value)} /></label>
       </div>
-      <div className="s-table-w"><table className="s-table">
+      <div className="s-table-w"><table className="s-table empile">
         <thead><tr><th>N°</th><th>Donateur</th><th>Table</th><th className="r">Promesse</th><th className="r">Réglé</th><th>Règlement prévu</th><th>Statut</th><th>Dernière relance</th></tr></thead>
         <tbody>{L.length ? L.map(l => {
           const r = l.reglement, d = l.donateur, rel = l.relances?.[l.relances.length - 1];
           return <tr key={l.id} onClick={() => setOuverte(l.id)} tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') setOuverte(l.id); }}>
-            <td className="num"><b>{l.numero}</b></td>
-            <td>{d ? <><b>{nomDonateur(d)}</b><span className="sec">{d.type === 'entreprise' ? d.nom + ' · ' : ''}{telAffiche(d.tel)}</span></> : <span style={{ color: 'var(--att)', fontWeight: 600 }}>Non signée</span>}</td>
-            <td className="num">{l.table_num || '?'}</td><td className="r num"><b>{libMontant(l)}</b></td><td className="r num">{l.type === 'argent' ? fcfa(l.regle) : ''}</td>
-            <td>{r ? <>{MODES[r.mode]}{r.date ? <span className="sec">{r.fois && r.fois > 1 ? r.fois + ' fois, dès le ' : 'le '}{dateLongue(r.date)}</span> : null}</> : null}</td>
-            <td><Pastille s={l.statut} /></td><td>{rel ? <span className="sec" style={{ color: 'var(--texte-2)' }}>{rel.type}, {dateLongue(rel.t)}</span> : null}</td>
+            <td className="num c-num" data-l="N°"><b>{l.numero}</b></td>
+            <td className="c-don" data-l="Donateur">{d ? <><b>{nomDonateur(d)}</b><span className="sec">{d.type === 'entreprise' ? d.nom + ' · ' : ''}{telAffiche(d.tel)}</span></> : <span style={{ color: 'var(--att)', fontWeight: 600 }}>Non signée</span>}</td>
+            <td className="num" data-l="Table">{l.table_num || '?'}</td><td className="r num" data-l="Promesse"><b>{libMontant(l)}</b></td><td className="r num" data-l="Réglé">{l.type === 'argent' ? fcfa(l.regle) : ''}</td>
+            <td data-l="Règlement prévu">{r ? <>{MODES[r.mode]}{r.date ? <span className="sec">{r.fois && r.fois > 1 ? r.fois + ' fois, dès le ' : 'le '}{dateLongue(r.date)}</span> : null}</> : null}</td>
+            <td data-l="Statut"><Pastille s={l.statut} /></td><td data-l="Dernière relance">{rel ? <span className="sec" style={{ color: 'var(--texte-2)' }}>{rel.type}, {dateLongue(rel.t)}</span> : null}</td>
           </tr>;
         }) : <tr><td colSpan={8} className="s-vide">Aucune promesse dans cette liste.</td></tr>}</tbody>
       </table></div>

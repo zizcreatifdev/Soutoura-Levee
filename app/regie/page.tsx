@@ -102,8 +102,8 @@ export default function Regie() {
     <header className="r-barre">
       <img src="/logo_or.webp" alt="9e Gala Soutoura" /><h1>Régie · Levée de fonds</h1><span className="esp" />
       <span className="r-etat">À l&apos;écran : <b>{NOMS_ECRAN[e.ecran]}</b></span>
-      <button className="btn petit" type="button" onClick={() => { const w = window.open('/ecran', 'soutoura-ecran', 'width=1280,height=720'); if (!w) toast('Autorisez les fenêtres pop-up pour ce site'); }}><Ic n="ouvre" />Ouvrir l&apos;écran projeté</button>
-      <button className="btn petit" type="button" onClick={() => setTiroir('reglages')}><Ic n="reglages" />Réglages</button>
+      <button className="btn petit" type="button" aria-label="Ouvrir l'écran projeté" onClick={() => { const w = window.open('/ecran', 'soutoura-ecran', 'width=1280,height=720'); if (!w) toast('Autorisez les fenêtres pop-up pour ce site'); }}><Ic n="ouvre" /><span className="lbl-btn">Ouvrir l&apos;écran projeté</span></button>
+      <button className="btn petit" type="button" aria-label="Réglages" onClick={() => setTiroir('reglages')}><Ic n="reglages" /><span className="lbl-btn">Réglages</span></button>
       <button className="btn petit" type="button" aria-label="Quitter" onClick={async () => { await api('/api/sortie', { role: 'regie' }); window.location.href = '/'; }}><Ic n="sortir" /></button>
     </header>
     <div className="r-grille">
