@@ -58,7 +58,7 @@ export async function vueDon(p: Promesse): Promise<VueDon> {
     numero: p.numero, jeton: p.jeton, type: p.type, montant: p.montant, objet: p.objet, quantite: p.quantite, table_num: p.table_num, statut: statut(p), regle: regle(p), reste: reste(p), annulee: p.annulee,
     signe: !!p.signe_a, signe_a: p.signe_a,
     donateur: p.donateur ? { ...p.donateur, tel: '', email: '', tel_masque: telMasque(p.donateur.tel) } : null,
-    reglement: p.reglement, cheque: p.cheque && p.cheque.etat !== 'rejete' ? { banque: p.cheque.banque, numero_masque: '•••' + p.cheque.numero.slice(-3) } : null,
+    reglement: p.reglement, cheque: p.cheque && p.cheque.etat !== 'rejete' ? { banque: p.cheque.banque, numero_masque: p.cheque.numero ? '•••' + p.cheque.numero.slice(-3) : '' } : null,
     signature: p.signature || null, evenement: { nom: ev.nom, lieu: ev.lieu, date: ev.date, wave: ev.wave, om: ev.om }, maxDate: dateMax(ev), rev: ev.rev
   };
 }

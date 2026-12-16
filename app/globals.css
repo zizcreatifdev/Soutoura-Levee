@@ -618,3 +618,6 @@ a.btn{cursor:pointer}
 .signer-qr span{font-size:13.5px;color:var(--texte-2);line-height:1.45}
 .signer-envoi{padding:14px;border:1px solid var(--trait);border-radius:14px}
 @media (max-width:420px){ .signer-qr{flex-direction:column;text-align:center} .signer-qr .qr{width:180px} }
+.aide-chq{margin:8px 0 0;font-size:13px;color:var(--texte-2);text-align:center}
+.a-completer{color:var(--att)!important;font-weight:600;margin-top:4px}
+@media (max-width:900px){ table.empile td:nth-child(7){display:flex!important;flex-direction:column;align-items:flex-end;gap:2px} }

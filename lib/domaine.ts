@@ -143,10 +143,11 @@ function chequeRecu(e: Etat, a: Args, h: string): ResultatOp {
     const p = trouver(e, a.id);
     if (!p.signe_a || p.annulee || !p.reglement || p.reglement.mode !== 'cheque') throw new ErreurOp('Cette promesse n\'attend pas de chèque.', 409);
     if (p.cheque && p.cheque.etat !== 'rejete') throw new ErreurOp('Le chèque est déjà enregistré.', 409);
-    const n = texte(a.numero, 30), b = texte(a.banque, 60), m = entier(a.montant);
-    const err: Record<string, string> = {}; if (!n) err.numero = 'Indiquez le numéro du chèque.'; if (!b) err.banque = 'Indiquez la banque.'; if (!(m > 0 && m <= p.montant * 2)) err.montant = 'Indiquez le montant du chèque.';
-    if (Object.keys(err).length) throw new ErreurOp('Certains champs sont à corriger.', 422, err);
-    return { patches: [{ k: 'updatePromesse', id: p.id, set: { cheque: { numero: n, banque: b, montant: m, recu_par: h, recu_a: maintenant(), etat: 'a_encaisser' } } }], journal: 'Chèque récupéré pour ' + p.numero + ' par ' + h };
+    /* Pendant la soirée, un seul geste : « Chèque reçu ». Numéro et banque peuvent être complétés plus tard par le suivi. */
+    const n = texte(a.numero, 30), b = texte(a.banque, 60), saisi = a.montant !== undefined && a.montant !== null && a.montant !== '';
+    const m = saisi ? entier(a.montant) : (reste(p) || p.montant);
+    if (!(m > 0 && m <= p.montant * 2)) throw new ErreurOp('Certains champs sont à corriger.', 422, { montant: 'Indiquez le montant du chèque.' });
+    return { patches: [{ k: 'updatePromesse', id: p.id, set: { cheque: { numero: n, banque: b, montant: m, recu_par: h, recu_a: maintenant(), etat: 'a_encaisser' } } }], journal: 'Chèque reçu pour ' + p.numero + ' par ' + h };
 }
 
 export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) => ResultatOp }> = {
@@ -246,6 +247,14 @@ export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) =>
   /* ---------- suivi ---------- */
   suiviSigner: { role: 'suivi', run: (e, a) => signerPatch(e, trouver(e, a.id), a.saisie, 'suivi', null) },
   chequeSuivi: { role: 'suivi', run: (e, a) => chequeRecu(e, a, 'Suivi') },
+  chequeCompleter: { role: 'suivi', run: (e, a) => {
+    const p = trouver(e, a.id);
+    if (!p.cheque || p.cheque.etat !== 'a_encaisser') throw new ErreurOp('Aucun chèque à compléter.', 409);
+    const n = texte(a.numero, 30), b = texte(a.banque, 60), m = entier(a.montant), err: Record<string, string> = {};
+    if (!n) err.numero = 'Indiquez le numéro du chèque.'; if (!b) err.banque = 'Indiquez la banque.'; if (!(m > 0 && m <= p.montant * 2)) err.montant = 'Indiquez le montant du chèque.';
+    if (Object.keys(err).length) throw new ErreurOp('Certains champs sont à corriger.', 422, err);
+    return { patches: [{ k: 'updatePromesse', id: p.id, set: { cheque: { ...p.cheque, numero: n, banque: b, montant: m } } }], journal: 'Chèque complété pour ' + p.numero };
+  } },
   paiement: { role: 'suivi', run: (e, a) => {
     const p = trouver(e, a.id);
     if (p.annulee || p.type !== 'argent' || !p.signe_a) throw new ErreurOp('Paiement impossible sur cette promesse.', 409);
@@ -262,7 +271,7 @@ export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) =>
     if (!p.cheque || p.cheque.etat !== 'a_encaisser') throw new ErreurOp('Aucun chèque à encaisser.', 409);
     const m = Math.min(p.cheque.montant, reste(p));
     const patches: Patch[] = [{ k: 'updatePromesse', id: p.id, set: { cheque: { ...p.cheque, etat: 'encaisse' } } }];
-    if (m > 0) patches.push({ k: 'insertPaiement', row: { promesse_id: p.id, montant: m, mode: 'Chèque', ref: 'N° ' + p.cheque.numero, date: maintenant(), saisi_par: 'suivi' } });
+    if (m > 0) patches.push({ k: 'insertPaiement', row: { promesse_id: p.id, montant: m, mode: 'Chèque', ref: p.cheque.numero ? 'N° ' + p.cheque.numero : 'Chèque', date: maintenant(), saisi_par: 'suivi' } });
     return { patches, journal: 'Chèque encaissé pour ' + p.numero };
   } },
   chequeRejete: { role: 'suivi', run: (e, a) => {

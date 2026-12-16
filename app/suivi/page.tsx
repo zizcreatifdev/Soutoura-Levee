@@ -6,10 +6,11 @@ import { dateMax, libMontant, MODES, MODES_PAIEMENT, nomDonateur } from '@/lib/d
 import { dateHeure, dateLongue, fcfa, heure, telAffiche, telValide, waLien } from '@/lib/format';
 import type { LigneVue, VueStaff } from '@/lib/types';
 
-type F = 'tous' | 'comptee' | 'signee' | 'cheque' | 'partielle' | 'reglee' | 'nature' | 'annulee';
-const FS: [F, string][] = [['tous', 'Toutes'], ['comptee', 'À faire signer'], ['signee', 'Signées, non réglées'], ['cheque', 'Chèques à déposer'], ['partielle', 'Partiellement réglées'], ['reglee', 'Réglées'], ['nature', 'En nature'], ['annulee', 'Annulées']];
+type F = 'tous' | 'comptee' | 'signee' | 'cheque' | 'acompleter' | 'partielle' | 'reglee' | 'nature' | 'annulee';
+const FS: [F, string][] = [['tous', 'Toutes'], ['comptee', 'À faire signer'], ['signee', 'Signées, non réglées'], ['cheque', 'Chèques à déposer'], ['acompleter', 'Chèques à compléter'], ['partielle', 'Partiellement réglées'], ['reglee', 'Réglées'], ['nature', 'En nature'], ['annulee', 'Annulées']];
 function filtre(l: LigneVue, f: F) {
   if (f === 'tous') return !l.annulee; if (f === 'nature') return !l.annulee && l.type === 'nature';
+  if (f === 'acompleter') return !l.annulee && !!l.cheque && l.cheque.etat === 'a_encaisser' && !l.cheque.numero;
   if (f === 'signee') return l.statut === 'signee' && l.type === 'argent'; if (f === 'reglee') return l.statut === 'reglee' || l.statut === 'recu';
   return l.statut === f;
 }
@@ -57,7 +58,7 @@ export default function Suivi() {
             <td className="c-don" data-l="Donateur">{d ? <><b>{nomDonateur(d)}</b><span className="sec">{d.type === 'entreprise' ? d.nom + ' · ' : ''}{telAffiche(d.tel)}</span></> : <span style={{ color: 'var(--att)', fontWeight: 600 }}>Non signée</span>}</td>
             <td className="num" data-l="Table">{l.table_num || '?'}</td><td className="r num" data-l="Promesse"><b>{libMontant(l)}</b></td><td className="r num" data-l="Réglé">{l.type === 'argent' ? fcfa(l.regle) : ''}</td>
             <td data-l="Règlement prévu">{r ? <>{MODES[r.mode]}{r.date ? <span className="sec">{r.fois && r.fois > 1 ? r.fois + ' fois, dès le ' : 'le '}{dateLongue(r.date)}</span> : null}</> : null}</td>
-            <td data-l="Statut"><Pastille s={l.statut} /></td><td data-l="Dernière relance">{rel ? <span className="sec" style={{ color: 'var(--texte-2)' }}>{rel.type}, {dateLongue(rel.t)}</span> : null}</td>
+            <td data-l="Statut"><Pastille s={l.statut} />{l.cheque && l.cheque.etat === 'a_encaisser' && !l.cheque.numero ? <span className="sec a-completer">N° à compléter</span> : null}</td><td data-l="Dernière relance">{rel ? <span className="sec" style={{ color: 'var(--texte-2)' }}>{rel.type}, {dateLongue(rel.t)}</span> : null}</td>
           </tr>;
         }) : <tr><td colSpan={8} className="s-vide">Aucune promesse dans cette liste.</td></tr>}</tbody>
       </table></div>
@@ -77,10 +78,10 @@ function messages(p: LigneVue, v: VueStaff): [string, string][] {
 }
 
 function Detail({ p, v, fermer, recharger }: { p: LigneVue | null; v: VueStaff; fermer: () => void; recharger: () => void }) {
-  const [ecran, setEcran] = useState<'fiche' | 'paiement' | 'annuler' | 'rejet' | 'remplir'>('fiche');
+  const [ecran, setEcran] = useState<'fiche' | 'paiement' | 'annuler' | 'rejet' | 'remplir' | 'cheque'>('fiche');
   const [telWa, setTelWa] = useState('');
   const [f, setF] = useState<Record<string, string>>({}), [err, setErr] = useState<Record<string, string>>({}), [envoi, setEnvoi] = useState(false);
-  useEffect(() => { setEcran('fiche'); setErr({}); setTelWa(''); setF({}); }, [p?.id]);
+  useEffect(() => { setEcran('fiche'); setErr({}); setTelWa(''); setF(p?.cheque ? { numero: p.cheque.numero, banque: p.cheque.banque, montant: String(p.cheque.montant) } : {}); }, [p?.id, p?.cheque?.recu_a]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!p) return <Tiroir ouvert={false} titre="" onFermer={fermer}>{null}</Tiroir>;
   async function faire(nom: string, args: Record<string, unknown>, ok: string) {
     setEnvoi(true); const r = await action(nom, { id: p!.id, ...args }); setEnvoi(false);
@@ -140,13 +141,17 @@ function Detail({ p, v, fermer, recharger }: { p: LigneVue | null; v: VueStaff; 
         </div></> : null}
       {p.signe ? <div className="fiche-suivi"><Fiche f={fiche} donateur={false} lien={urlPublique() + '/f/' + p.jeton} /></div> : null}
       {p.signe && !p.annulee && p.type === 'argent' && p.reglement?.mode === 'cheque' && (!p.cheque || p.cheque.etat === 'rejete') ? <><p className="section-t">Chèque à récupérer</p>
-        <form noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); faire('chequeSuivi', { numero: f.numero, banque: f.banque, montant: Number(f.montant || p.reste) }, 'Chèque reçu enregistré'); }}>
-          {champ('numero', 'Numéro du chèque')}{champ('banque', 'Banque')}{champ('montant', 'Montant du chèque (FCFA)', 'number', String(p.reste))}
-          <button className="btn pri plein" type="submit" disabled={envoi}><Ic n="ok" />Chèque reçu</button></form></> : null}
-      {p.cheque ? <><p className="section-t">Chèque</p><table className="lignes"><tbody>
-        <tr><td>Numéro</td><td>{p.cheque.numero}</td></tr><tr><td>Banque</td><td>{p.cheque.banque}</td></tr><tr><td>Montant</td><td>{fcfa(p.cheque.montant)}</td></tr>
-        <tr><td>Récupéré par</td><td>{p.cheque.recu_par}, {dateHeure(p.cheque.recu_a)}</td></tr><tr><td>État</td><td>{{ a_encaisser: 'À encaisser', encaisse: 'Encaissé', rejete: 'Rejeté' }[p.cheque.etat]}</td></tr></tbody></table>
-        {p.cheque.etat === 'a_encaisser' ? <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}><button className="btn pri" type="button" disabled={envoi} onClick={() => faire('chequeEncaisse', {}, 'Chèque encaissé')}><Ic n="ok" />Chèque encaissé</button><button className="btn dang" type="button" onClick={() => setEcran('rejet')}>Chèque rejeté</button></div> : null}</> : null}
+        <button className="btn pri plein" type="button" disabled={envoi} onClick={() => faire('chequeSuivi', {}, 'Chèque reçu')}><Ic n="cheque" />Chèque reçu</button>
+        <p className="aide-chq">Le numéro et la banque se complètent ensuite, sans urgence.</p></> : null}
+      {p.cheque ? <><p className="section-t">Chèque</p>
+        {p.cheque.etat === 'a_encaisser' && (!p.cheque.numero || ecran === 'cheque') ? <form className="chq-completer" noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); faire('chequeCompleter', { numero: f.numero, banque: f.banque, montant: Number(f.montant) }, 'Chèque complété'); }}>
+          {!p.cheque.numero ? <div className="att-bloc" style={{ marginBottom: 12 }}><Ic n="info" /><span>Chèque reçu par {p.cheque.recu_par} {dateHeure(p.cheque.recu_a)}. Complétez ses informations quand vous l&apos;avez en main.</span></div> : null}
+          {champ('numero', 'Numéro du chèque')}{champ('banque', 'Banque')}{champ('montant', 'Montant du chèque (FCFA)', 'number')}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn pri" type="submit" disabled={envoi}><Ic n="ok" />Enregistrer</button>{ecran === 'cheque' ? <button className="btn" type="button" onClick={() => setEcran('fiche')}>Annuler</button> : null}</div>
+        </form> : <table className="lignes"><tbody>
+          <tr><td>Numéro</td><td>{p.cheque.numero || 'À compléter'}</td></tr><tr><td>Banque</td><td>{p.cheque.banque || 'À compléter'}</td></tr><tr><td>Montant</td><td>{fcfa(p.cheque.montant)}</td></tr>
+          <tr><td>Reçu par</td><td>{p.cheque.recu_par}, {dateHeure(p.cheque.recu_a)}</td></tr><tr><td>État</td><td>{{ a_encaisser: 'Reçu, à déposer', encaisse: 'Encaissé', rejete: 'Rejeté' }[p.cheque.etat]}</td></tr></tbody></table>}
+        {p.cheque.etat === 'a_encaisser' && ecran !== 'cheque' ? <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}><button className="btn pri" type="button" disabled={envoi} onClick={() => faire('chequeEncaisse', {}, 'Chèque encaissé')}><Ic n="ok" />Chèque encaissé</button>{p.cheque.numero ? <button className="btn" type="button" onClick={() => { setF({ numero: p.cheque!.numero, banque: p.cheque!.banque, montant: String(p.cheque!.montant) }); setErr({}); setEcran('cheque'); }}><Ic n="stylo" />Modifier</button> : null}<button className="btn dang" type="button" onClick={() => setEcran('rejet')}>Chèque rejeté</button></div> : null}</> : null}
       {p.type === 'argent' && p.signe ? <><p className="section-t">Paiements</p>
         {p.paiements?.length ? <ul className="paiements">{p.paiements.map(x => <li key={x.id}><span>{dateLongue(x.date)} · {x.mode}{x.ref ? ' · ' + x.ref : ''}</span><b className="num">{fcfa(x.montant)}</b></li>)}</ul> : <p style={{ margin: 0, color: 'var(--texte-2)', fontSize: 14 }}>Aucun paiement enregistré.</p>}
         {p.reste > 0 && !p.annulee ? <button className="btn" type="button" style={{ marginTop: 10 }} onClick={() => { setF({ montant: String(p.reste), mode: p.reglement?.mode === 'om' ? 'Orange Money' : p.reglement?.mode === 'virement' ? 'Virement' : 'Wave', ref: '' }); setErr({}); setEcran('paiement'); }}><Ic n="plus" />Enregistrer un paiement</button> : null}</> : null}

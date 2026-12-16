@@ -63,7 +63,7 @@ function versFiche(p: LigneVue, v: VueStaff): DonneesFiche {
 }
 
 function Feuille({ p, v, moi, mode, setMode, fermer, corriger, recharger }: { p: LigneVue; v: VueStaff; moi: string; mode: 'vue' | 'remplir'; setMode: (m: 'vue' | 'remplir') => void; fermer: () => void; corriger: () => void; recharger: () => void }) {
-  const [chq, setChq] = useState({ numero: '', banque: '', montant: String(p.montant) }), [err, setErr] = useState<Record<string, string>>({}), [envoi, setEnvoi] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
   const attendCheque = p.signe && p.reglement?.mode === 'cheque' && (!p.cheque || p.cheque.etat === 'rejete');
   const entete = (titre: string, retour: () => void) => <header className="m-tete"><button className="icone-btn" type="button" aria-label="Retour" style={{ borderColor: 'rgba(215,187,148,.4)' }} onClick={retour}><Ic n="gauche" /></button><b style={{ fontSize: 16 }}>{titre}</b><span className="esp" /></header>;
   if (mode === 'remplir' && !p.signe) return (
@@ -76,15 +76,10 @@ function Feuille({ p, v, moi, mode, setMode, fermer, corriger, recharger }: { p:
         return { erreurs: r.erreurs };
       }} />
     </div></div>);
-  async function chequeOk(e: FormEvent) {
-    e.preventDefault();
-    const x: Record<string, string> = {};
-    if (!chq.numero.trim()) x.numero = 'Indiquez le numéro du chèque.'; if (!chq.banque.trim()) x.banque = 'Indiquez la banque.'; if (!(Number(chq.montant) > 0)) x.montant = 'Indiquez le montant.';
-    if (Object.keys(x).length) { setErr(x); return; }
-    setEnvoi(true); const r = await action('cheque', { id: p.id, hotesse: moi, ...chq, montant: Number(chq.montant) }); setEnvoi(false);
-    if (r.ok) { toast('Chèque enregistré'); recharger(); } else if (r.erreurs) setErr(r.erreurs); else toast(r.erreur || 'Erreur');
+  async function chequeOk() {
+    setEnvoi(true); const r = await action('cheque', { id: p.id, hotesse: moi }); setEnvoi(false);
+    if (r.ok) { toast('Chèque reçu, merci'); recharger(); } else toast(r.erreur || 'Erreur');
   }
-  const C = (k: string) => 'champ' + (err[k] ? ' err' : '');
   return (
     <div className="mob">{entete('Table ' + (p.table_num || '?') + ' · ' + p.numero, fermer)}<div className="m-corps" style={{ paddingBottom: 40 }}>
       <div className="f-montant"><span>{p.type === 'nature' ? 'Don en nature' : 'Promesse'}</span><b className="num">{libMontant(p)}</b><small>Comptée {ilYa(p.cree_a)}</small></div>
@@ -97,13 +92,9 @@ function Feuille({ p, v, moi, mode, setMode, fermer, corriger, recharger }: { p:
         </div>
       </>) : (<>
         {attendCheque ? (<>
-          <div className="att-bloc"><Ic n="cheque" /><span>{p.cheque?.etat === 'rejete' ? 'Le chèque précédent a été rejeté. Récupérez un nouveau chèque.' : 'Le donateur règle par chèque. Récupérez-le maintenant.'}</span></div>
-          <form noValidate onSubmit={chequeOk}>
-            <div className={C('numero')}><label htmlFor="q-num">Numéro du chèque</label><input id="q-num" type="text" inputMode="numeric" value={chq.numero} onChange={e => { setChq({ ...chq, numero: e.target.value }); setErr({}); }} /><span className="msg-err">{err.numero}</span></div>
-            <div className={C('banque')}><label htmlFor="q-bq">Banque</label><input id="q-bq" type="text" value={chq.banque} onChange={e => { setChq({ ...chq, banque: e.target.value }); setErr({}); }} /><span className="msg-err">{err.banque}</span></div>
-            <div className={C('montant')}><label htmlFor="q-mt">Montant du chèque (FCFA)</label><input id="q-mt" type="number" inputMode="numeric" value={chq.montant} onChange={e => { setChq({ ...chq, montant: e.target.value }); setErr({}); }} /><span className="msg-err">{err.montant}</span></div>
-            <button className="btn pri grand plein" type="submit" disabled={envoi}><Ic n="ok" />Chèque récupéré</button>
-          </form>
+          <div className="att-bloc"><Ic n="cheque" /><span>{p.cheque?.etat === 'rejete' ? 'Le chèque précédent a été rejeté. Récupérez un nouveau chèque.' : 'Le donateur règle par chèque. Prenez le chèque, puis touchez « Chèque reçu ».'}</span></div>
+          <button className="btn pri grand plein" type="button" disabled={envoi} onClick={chequeOk}><Ic n="cheque" />{envoi ? 'Enregistrement…' : 'Chèque reçu'}</button>
+          <p className="aide-chq">Un seul geste pendant la soirée. Le numéro et la banque seront complétés plus tard par le suivi.</p>
         </>) : <div className="ok-bloc"><Ic n="ok" /><span>Engagement signé par {p.nom}{p.rempli_par === 'hotesse' ? ', rempli par ' + (p.hotesse || 'l\'hôtesse') : ''}.</span></div>}
         <div style={{ marginTop: 16 }}><Fiche f={versFiche(p, v)} donateur={false} lien={urlPublique() + '/f/' + p.jeton} /></div>
       </>)}

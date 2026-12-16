@@ -114,7 +114,7 @@ export function lignesFiche(f: DonneesFiche): [string, string][] {
   else {
     if (r) L.push(['Règlement', MODES[r.mode]]);
     if (r?.date) L.push([r.fois && r.fois > 1 ? 'Première échéance' : 'À régler au plus tard le', dateLongue(r.date)]);
-    if (f.cheque) L.push(['Chèque', 'N° ' + f.cheque.numero + ', ' + f.cheque.banque]);
+    if (f.cheque) L.push(['Chèque', f.cheque.numero ? 'N° ' + f.cheque.numero + (f.cheque.banque ? ', ' + f.cheque.banque : '') : 'Reçu par la Fondation']);
     L.push(['Déjà réglé', fcfa(f.regle)]); L.push(['Reste à régler', fcfa(f.reste)]);
   }
   if (f.signe_a) L.push(['Signé le', dateHeure(f.signe_a)]);
