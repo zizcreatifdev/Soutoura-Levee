@@ -658,12 +658,22 @@ a.btn{cursor:pointer}
 @keyframes lk-flotte{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-16px) rotate(1deg)}}
 @keyframes lk-ombre{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.88);opacity:.7}}
 @keyframes lk-halo{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
-/* pièces dorées qui tombent dans le lékété */
-.lekete .piece{position:absolute;top:40px;width:46px;height:46px;border-radius:50%;z-index:1;background:radial-gradient(circle at 35% 30%,#F3E2C3,#D7BB94 45%,#A9875A);box-shadow:inset 0 0 0 4px rgba(255,255,255,.25),inset 0 0 0 9px rgba(169,135,90,.6);opacity:0;animation:lk-piece 3.2s cubic-bezier(.45,0,.9,.6) infinite}
-.lekete .p0{left:250px;animation-delay:0s}
-.lekete .p1{left:380px;animation-delay:.55s;width:38px;height:38px}
-.lekete .p2{left:310px;animation-delay:1.1s}
-.lekete .p3{left:430px;animation-delay:1.65s;width:40px;height:40px}
-.lekete .p4{left:200px;animation-delay:2.2s;width:36px;height:36px}
-.lekete .p5{left:340px;animation-delay:2.7s}
-@keyframes lk-piece{0%{opacity:0;transform:translateY(-140px) rotateY(0) scale(.9)}12%{opacity:1}70%{opacity:1}85%{opacity:0;transform:translateY(250px) rotateY(540deg) scale(.75)}100%{opacity:0;transform:translateY(250px) scale(.75)}}
+/* billets qui tombent dans le lékété, avec le mouvement d'une feuille de papier */
+.lekete .pluie{position:absolute;inset:-120px -40px 0;z-index:3;pointer-events:none;perspective:900px}
+.lekete .billet{position:absolute;top:0;left:var(--x);width:128px;height:66px;background-size:cover;background-position:center;border-radius:2px;box-shadow:0 8px 18px rgba(0,0,0,.35);opacity:0;transform-style:preserve-3d;animation:lk-billet 5.6s cubic-bezier(.35,.1,.55,1) infinite;animation-delay:var(--d)}
+.lekete .b0{--x:250px;--d:0s;--r0:-24deg;--r1:18deg;--dx:40px}
+.lekete .b1{--x:430px;--d:.7s;--r0:30deg;--r1:-12deg;--dx:-50px}
+.lekete .b2{--x:330px;--d:1.4s;--r0:-8deg;--r1:26deg;--dx:24px}
+.lekete .b3{--x:180px;--d:2.1s;--r0:14deg;--r1:-30deg;--dx:70px}
+.lekete .b4{--x:500px;--d:2.8s;--r0:-34deg;--r1:10deg;--dx:-70px}
+.lekete .b5{--x:290px;--d:3.5s;--r0:22deg;--r1:-18deg;--dx:30px}
+.lekete .b6{--x:390px;--d:4.2s;--r0:-16deg;--r1:32deg;--dx:-26px}
+.lekete .b7{--x:220px;--d:4.9s;--r0:8deg;--r1:-24deg;--dx:56px}
+@keyframes lk-billet{
+  0%{opacity:0;transform:translate3d(0,-40px,0) rotate(var(--r0)) rotateX(0deg) rotateY(0deg)}
+  8%{opacity:1}
+  30%{transform:translate3d(calc(var(--dx) * .6),130px,0) rotate(var(--r1)) rotateX(55deg) rotateY(-20deg)}
+  55%{transform:translate3d(calc(var(--dx) * -.2),270px,0) rotate(var(--r0)) rotateX(-35deg) rotateY(25deg)}
+  74%{opacity:1;transform:translate3d(var(--dx),370px,0) rotate(var(--r1)) rotateX(62deg) rotateY(-10deg) scale(.92)}
+  84%,100%{opacity:0;transform:translate3d(var(--dx),410px,0) rotate(var(--r1)) rotateX(70deg) scale(.86)}
+}
