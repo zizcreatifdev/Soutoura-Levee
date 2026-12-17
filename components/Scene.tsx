@@ -79,8 +79,8 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
   else if (mode === 'appel') corps = <>{motif}<div className={'e-plan e-appel' + entree}>
     <div className="ap-txt"><div className="etiq">Le lékété de Soutoura</div><h1>Videz vos<br />poches</h1><p>Chaque franc compte</p></div>
     <div className="lekete" aria-hidden="true"><div className="halo" />
-      <img src="/lekete.webp" alt="" /><div className="ombre" />
-      <div className="pluie">{['10000-0', '5000-1', '2000-0', '10000-1', '500-0', '5000-0', '2000-1', '10000-0'].map((b, i) => <span key={i} className={'billet b' + i} style={{ backgroundImage: 'url(/billets/' + b + '.webp)' }} />)}</div></div>
+      {[0, 1, 2, 3, 4, 5].map(i => <span key={i} className={'piece p' + i} />)}
+      <img src="/lekete.webp" alt="" /><div className="ombre" /></div>
   </div>{coin}</>;
   else if (mode === 'final') corps = <>{motif}<div className={'e-plan e-fin' + entree}><div className="etiq">Ensemble, ce soir</div>
     <div className="grand num"><span data-total data-depuis="0">{nb(t.promis)}</span></div><div className="fcfa">FCFA</div>
