@@ -660,7 +660,7 @@ a.btn{cursor:pointer}
 @keyframes lk-halo{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
 /* billets qui tombent dans le lékété, avec le mouvement d'une feuille de papier */
 .lekete .pluie{position:absolute;inset:-120px -40px 0;z-index:3;pointer-events:none;perspective:900px}
-.lekete .billet{position:absolute;top:0;left:var(--x);width:128px;height:66px;background-size:cover;background-position:center;border-radius:2px;box-shadow:0 8px 18px rgba(0,0,0,.35);opacity:0;transform-style:preserve-3d;animation:lk-billet 5.6s cubic-bezier(.35,.1,.55,1) infinite;animation-delay:var(--d)}
+.lekete .billet{position:absolute;top:0;left:var(--x);width:118px;height:75px;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 10px 12px rgba(0,0,0,.4));opacity:0;transform-style:preserve-3d;will-change:transform,opacity;animation:lk-billet 5.6s cubic-bezier(.35,.1,.55,1) infinite;animation-delay:var(--d)}
 .lekete .b0{--x:250px;--d:0s;--r0:-24deg;--r1:18deg;--dx:40px}
 .lekete .b1{--x:430px;--d:.7s;--r0:30deg;--r1:-12deg;--dx:-50px}
 .lekete .b2{--x:330px;--d:1.4s;--r0:-8deg;--r1:26deg;--dx:24px}
