@@ -78,13 +78,13 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
       </div>{total}</>;
   }
   else if (mode === 'appel') corps = <>{motif}<div className={'e-plan e-appel' + entree}>
-    <div className="ap-txt"><div className="etiq">Le lékété de Soutoura</div><h1>Videz vos<br />poches</h1><p>Chaque franc compte</p></div>
+    <div className="ap-txt"><div className="etiq">Le Lekete de Soutoura</div><h1>Videz vos<br />poches</h1><p>Chaque franc compte</p></div>
     <div className="lekete" aria-hidden="true"><div className="halo" />
       {[0, 1, 2, 3, 4, 5].map(i => <span key={i} className={'piece p' + i} />)}
       <img src="/lekete-plein.webp" alt="" /><div className="ombre" /></div>
   </div>{coin}</>;
   else if (mode === 'wave') corps = <>{motif}<div className={'e-plan e-wave' + entree}>
-    <div className="wv-txt"><div className="etiq">Le lékété de Soutoura</div><h1>Videz vos<br />comptes <span className="wv-nom">Wave</span></h1>
+    <div className="wv-txt"><div className="etiq">Le Lekete de Soutoura</div><h1>Videz vos<br />comptes <span className="wv-nom">Wave</span></h1>
       <ol className="wv-etapes"><li><b>1</b>Ouvrez Wave</li><li><b>2</b>Scannez le code</li><li><b>3</b>Videz-le, sans regret</li></ol>
       {e.om ? <div className="wv-om">Orange Money : <span className="num">{e.om}</span></div> : null}</div>
     <div className="wv-carte">{e.wave ? <QR texte={e.wave} className="wv-qr" /> : <div className="wv-vide">Lien Wave à renseigner dans les réglages</div>}
