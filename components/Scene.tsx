@@ -85,7 +85,7 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
   </div>{coin}</>;
   else if (mode === 'wave') corps = <>{motif}<div className={'e-plan e-wave' + entree}>
     <div className="wv-txt"><div className="etiq">Le Lekete de Soutoura</div><h1>Videz vos<br />comptes <span className="wv-nom">Wave</span></h1>
-      <ol className="wv-etapes"><li><b>1</b>Ouvrez Wave</li><li><b>2</b>Scannez le code</li><li><b>3</b>Videz-le, sans regret</li></ol>
+      <ol className="wv-etapes"><li><b>1</b>Ouvrez Wave</li><li><b>2</b>Scannez le code</li><li className="wv-chute"><b>3</b><span>Videz-le, sans regret</span></li></ol>
       {e.om ? <div className="wv-om">Orange Money : <span className="num">{e.om}</span></div> : null}</div>
     <div className="wv-carte">{e.wave ? <div className="wv-qr-zone"><QR texte={e.wave} className="wv-qr" niveau="Q" /><img className="wv-logo" src="/wave-icone.webp" alt="" /></div> : <div className="wv-vide">Lien Wave à renseigner dans les réglages</div>}
       <i className="wv-coins" /><i className="wv-scan" /><div className="wv-legende">Fondation Soutoura</div></div>

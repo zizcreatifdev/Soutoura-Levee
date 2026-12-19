@@ -693,3 +693,13 @@ a.btn{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.wv-carte,.wv-scan{animation:none}.wv-scan{display:none}}
 .wv-qr-zone{position:relative}
 .wv-logo{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:23px;box-shadow:0 0 0 10px #fff}
+/* Les étapes arrivent une par une ; la 3e, la chute, arrive en dernier et attire l'œil */
+.wv-etapes li{opacity:0;animation:wv-etape .7s cubic-bezier(.2,.8,.2,1) forwards}
+.wv-etapes li:nth-child(1){animation-delay:.5s}
+.wv-etapes li:nth-child(2){animation-delay:1.3s}
+.wv-etapes li.wv-chute{font-size:54px;font-weight:800;color:var(--or);margin-top:6px;animation:wv-pop .9s cubic-bezier(.3,1.6,.5,1) 2.6s forwards}
+.wv-chute span{display:inline-block;transform-origin:10% 60%;animation:wv-clin 6s ease-in-out 4s infinite}
+@keyframes wv-etape{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes wv-pop{0%{opacity:0;transform:scale(.4) rotate(-8deg)}60%{opacity:1;transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes wv-clin{0%,82%,100%{transform:none}86%{transform:rotate(-4deg) scale(1.08)}90%{transform:rotate(3deg) scale(1.08)}94%{transform:rotate(-1deg) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.wv-etapes li,.wv-etapes li.wv-chute{opacity:1;animation:none}.wv-chute span{animation:none}}
