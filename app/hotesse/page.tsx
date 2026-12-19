@@ -81,6 +81,7 @@ function Feuille({ p, v, moi, mode, setMode, fermer, corriger, recharger }: { p:
   }
   return (
     <div className="mob">{entete('Table ' + (p.table_num || '?') + ' · ' + p.numero, fermer)}<div className="m-corps" style={{ paddingBottom: 40 }}>
+      <div className="f-table"><span>Table</span><b className="num">{p.table_num || '?'}</b></div>
       <div className="f-montant"><span>{p.type === 'nature' ? 'Don en nature' : 'Promesse'}</span><b className="num">{libMontant(p)}</b><small>Comptée {ilYa(p.cree_a)}</small></div>
       {!p.signe ? (<>
         <QR className="qr-grand" texte={urlPublique() + '/p/' + p.jeton} />

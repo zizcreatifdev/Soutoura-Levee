@@ -703,3 +703,10 @@ a.btn{cursor:pointer}
 @keyframes wv-pop{0%{opacity:0;transform:scale(.4) rotate(-8deg)}60%{opacity:1;transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:none}}
 @keyframes wv-clin{0%,82%,100%{transform:none}86%{transform:rotate(-4deg) scale(1.08)}90%{transform:rotate(3deg) scale(1.08)}94%{transform:rotate(-1deg) scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.wv-etapes li,.wv-etapes li.wv-chute{opacity:1;animation:none}.wv-chute span{animation:none}}
+/* Hôtesses : le numéro de table domine, c'est ce qu'elles cherchent dans la salle */
+.carte-p .tb{width:72px;height:72px;border-radius:14px;background:var(--vert);border:0}
+.carte-p .tb span{font-size:10px;color:var(--or);letter-spacing:.12em}
+.carte-p .tb b{font-size:32px;color:#fff;margin-top:2px}
+.f-table{display:flex;align-items:baseline;justify-content:center;gap:14px;margin:0 auto 14px;padding:12px 26px;border-radius:16px;background:var(--vert);width:max-content;max-width:100%}
+.f-table span{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--or)}
+.f-table b{font-size:52px;line-height:1;font-weight:800;color:#fff}
