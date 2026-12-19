@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { nb, fcfa } from '@/lib/format';
 import type { VueEcran } from '@/lib/types';
+import { QR } from './outils';
 
 /* Scène 1920 x 1080 mise à l'échelle de son cadre. Ne reçoit que des totaux, jamais de données personnelles. */
 export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boolean }) {
@@ -81,6 +82,13 @@ export default function Scene({ v, apercu = false }: { v: VueEcran; apercu?: boo
     <div className="lekete" aria-hidden="true"><div className="halo" />
       {[0, 1, 2, 3, 4, 5].map(i => <span key={i} className={'piece p' + i} />)}
       <img src="/lekete-plein.webp" alt="" /><div className="ombre" /></div>
+  </div>{coin}</>;
+  else if (mode === 'wave') corps = <>{motif}<div className={'e-plan e-wave' + entree}>
+    <div className="wv-txt"><div className="etiq">Le lékété de Soutoura</div><h1>Videz vos<br />comptes <span className="wv-nom">Wave</span></h1>
+      <ol className="wv-etapes"><li><b>1</b>Ouvrez Wave</li><li><b>2</b>Scannez le code</li><li><b>3</b>Choisissez votre montant</li></ol>
+      {e.om ? <div className="wv-om">Orange Money : <span className="num">{e.om}</span></div> : null}</div>
+    <div className="wv-carte">{e.wave ? <QR texte={e.wave} className="wv-qr" /> : <div className="wv-vide">Lien Wave à renseigner dans les réglages</div>}
+      <i className="wv-coins" /><i className="wv-scan" /><div className="wv-legende">Fondation Soutoura</div></div>
   </div>{coin}</>;
   else if (mode === 'final') corps = <>{motif}<div className={'e-plan e-fin' + entree}><div className="etiq">Ensemble, ce soir</div>
     <div className="grand num"><span data-total data-depuis="0">{nb(t.promis)}</span></div><div className="fcfa">FCFA</div>

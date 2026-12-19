@@ -199,7 +199,7 @@ export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) =>
     return { patches: [{ k: 'updateEvenement', set: { palier: i, ecran: 'palier' } }], journal: '' };
   } },
   ecran: { role: 'regie', run: (e, a) => {
-    if (!['ouverture', 'palier', 'appel', 'final', 'pause'].includes(a.mode)) throw new ErreurOp('Écran inconnu');
+    if (!['ouverture', 'palier', 'appel', 'wave', 'final', 'pause'].includes(a.mode)) throw new ErreurOp('Écran inconnu');
     return { patches: [{ k: 'updateEvenement', set: { ecran: a.mode } }], journal: 'Écran : ' + a.mode };
   } },
   merci: { role: 'regie', run: (e, a) => {

@@ -49,7 +49,7 @@ export function vueStaff(e: Etat, role: Role): VueStaff {
 }
 export function vueEcran(e: Etat): VueEcran {
   const ev = e.evenement, reste = ev.merci_jusqua ? new Date(ev.merci_jusqua).getTime() - Date.now() : 0;
-  return { rev: ev.rev, evenement: { nom: ev.nom, paliers: ev.paliers, palier: ev.palier, ecran: ev.ecran, objectif: ev.objectif, jauge: ev.jauge, merci: reste > 0 ? ev.merci_nom : null, merci_reste: Math.max(0, reste) }, totaux: totaux(e), nature_recent: natureRecent(e) };
+  return { rev: ev.rev, evenement: { nom: ev.nom, paliers: ev.paliers, palier: ev.palier, ecran: ev.ecran, objectif: ev.objectif, jauge: ev.jauge, wave: ev.wave, om: ev.om, merci: reste > 0 ? ev.merci_nom : null, merci_reste: Math.max(0, reste) }, totaux: totaux(e), nature_recent: natureRecent(e) };
 }
 /* Le dernier don en nature des 12 dernières secondes : l'écran le célèbre une fois (objet et quantité seulement, jamais de nom) */
 function natureRecent(e: Etat): VueEcran['nature_recent'] {

@@ -12,8 +12,8 @@ const CLE_FILE = 'levee-regie-file';
 function lireFile(): EnAttente[] { try { return JSON.parse(localStorage.getItem(CLE_FILE) || '[]'); } catch { return []; } }
 function ecrireFile(f: EnAttente[]) { try { localStorage.setItem(CLE_FILE, JSON.stringify(f)); } catch { /* plein */ } }
 
-const ECRANS: [ModeEcran, string, string][] = [['ouverture', 'drapeau', 'Ouverture'], ['palier', 'chiffre', 'Paliers'], ['appel', 'megaphone', 'Dernier appel'], ['final', 'trophee', 'Résultat'], ['pause', 'pause', 'Pause']];
-const NOMS_ECRAN: Record<ModeEcran, string> = { ouverture: 'Ouverture', palier: 'Paliers', appel: 'Dernier appel', final: 'Résultat', pause: 'Pause' };
+const ECRANS: [ModeEcran, string, string][] = [['ouverture', 'drapeau', 'Ouverture'], ['palier', 'chiffre', 'Paliers'], ['appel', 'megaphone', 'Dernier appel'], ['wave', 'tel', 'Comptes Wave'], ['final', 'trophee', 'Résultat'], ['pause', 'pause', 'Pause']];
+const NOMS_ECRAN: Record<ModeEcran, string> = { ouverture: 'Ouverture', palier: 'Paliers', appel: 'Dernier appel', wave: 'Comptes Wave', final: 'Résultat', pause: 'Pause' };
 
 export default function Regie() {
   useClasseCorps('v-regie');
@@ -117,7 +117,7 @@ export default function Regie() {
   const vueEcran: VueEcran | null = useMemo(() => {
     if (!v) return null;
     const ev = v.evenement, reste = ev.merci_jusqua ? new Date(ev.merci_jusqua).getTime() - Date.now() : 0;
-    return { rev: v.rev, evenement: { nom: ev.nom, paliers: ev.paliers, palier: palierIdx, ecran: ev.ecran, objectif: ev.objectif, jauge: ev.jauge, merci: reste > 0 ? ev.merci_nom : null, merci_reste: reste }, totaux: v.totaux,
+    return { rev: v.rev, evenement: { nom: ev.nom, paliers: ev.paliers, palier: palierIdx, ecran: ev.ecran, objectif: ev.objectif, jauge: ev.jauge, wave: ev.wave, om: ev.om, merci: reste > 0 ? ev.merci_nom : null, merci_reste: reste }, totaux: v.totaux,
       nature_recent: (() => { const n = v.lignes.filter(l => l.type === 'nature' && !l.annulee).sort((x, y) => y.cree_a.localeCompare(x.cree_a))[0]; return n && Date.now() - new Date(n.cree_a).getTime() < 12000 ? { id: n.id, objet: n.objet.trim().toLowerCase(), quantite: n.quantite } : null; })() };
   }, [v, palierIdx]);
 
