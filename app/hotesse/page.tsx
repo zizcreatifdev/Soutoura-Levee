@@ -46,7 +46,6 @@ export default function Hotesse() {
             <span className="chev"><Ic n="droite" /></span>
           </button>)) : <div className="vide-m">{f === 'asigner' ? 'Toutes les promesses sont signées.' : 'Aucune promesse dans cette liste.'}</div>}
       </div>
-      <button className="btn or grand m-fab" type="button" onClick={() => setTiroir('nouvelle')}><Ic n="plus" />Nouvelle promesse</button>
     </div>
     <div className={'feuille' + (p ? ' ouvert' : '')}>{p ? <Feuille p={p} v={v} moi={moi} mode={mode} setMode={setMode} fermer={() => setOuverte(null)} corriger={() => setTiroir('corriger')} recharger={recharger} /> : null}</div>
     <TiroirHotesse etat={tiroir} p={p || null} moi={moi} fermer={() => setTiroir(null)} ouvrir={id => { setOuverte(id); setMode('vue'); }} recharger={recharger} />

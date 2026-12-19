@@ -222,6 +222,7 @@ export const OPERATIONS: Record<string, { role: Role; run: (e: Etat, a: Args) =>
   } },
   /* ---------- hôtesse ---------- */
   hotesseNouvelle: { role: 'hotesse', run: (e, a) => {
+    throw new ErreurOp('Les promesses sont comptées par la régie uniquement.');
     if (e.promesses.some(p => p.id === a.id)) return { patches: [], journal: '' };
     const h = texte(a.hotesse, 40) || 'Hôtesse';
     if (a.type === 'nature') {
