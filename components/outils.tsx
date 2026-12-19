@@ -73,8 +73,8 @@ export function Compteur({ v, f = nbFr }: { v: number; f?: (n: number) => string
   return <>{f(aff)}</>;
 }
 
-export function QR({ texte, className }: { texte: string; className?: string }) {
-  const q = qrcode(0, 'M'); q.addData(texte); q.make();
+export function QR({ texte, className, niveau = 'M' }: { texte: string; className?: string; niveau?: 'M' | 'Q' | 'H' }) {
+  const q = qrcode(0, niveau); q.addData(texte); q.make();
   const n = q.getModuleCount(), m = 2; let d = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
   return <div className={'qr ' + (className || '')}><svg viewBox={`0 0 ${n + 2 * m} ${n + 2 * m}`} shapeRendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff" /><path d={d} fill="#053C3F" /></svg></div>;

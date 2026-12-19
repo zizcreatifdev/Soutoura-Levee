@@ -691,3 +691,5 @@ a.btn{cursor:pointer}
 @keyframes wv-scan{0%,100%{transform:translateY(0);opacity:0}10%,90%{opacity:.9}50%{transform:translateY(508px)}}
 @keyframes wv-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @media (prefers-reduced-motion:reduce){.wv-carte,.wv-scan{animation:none}.wv-scan{display:none}}
+.wv-qr-zone{position:relative}
+.wv-logo{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:23px;box-shadow:0 0 0 10px #fff}
