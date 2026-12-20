@@ -32,7 +32,7 @@ export default function Suivi() {
     {horsLigne ? <div className="hors-ligne">Pas de connexion</div> : null}
     <header className="s-barre"><div className="s-barre-in">
       <img src="/logo_vert.webp" alt="9e Gala Soutoura" /><h1>Suivi de la levée</h1><span className="esp" />
-      <a className="btn petit" href="/api/export"><Ic n="dl" />Exporter pour Excel</a>
+      <a className="btn petit" href="/api/export"><Ic n="dl" />Exporter Excel</a>
       <button className="btn petit" type="button" aria-label="Quitter" onClick={async () => { await api('/api/sortie', { role: 'suivi' }); window.location.href = '/'; }}><Ic n="sortir" /></button>
     </div></header>
     <main className="s-main">
